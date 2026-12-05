@@ -104,6 +104,11 @@
     <string name="check_updates">Проверить обновления</string>
     <string name="update_checking">Проверяю обновления…</string>
     <string name="update_none">Обновлений нет</string>
+    <string name="update_banner_title">Доступно обновление %1$s</string>
+    <string name="update_install_now">Скачать и установить</string>
+    <string name="update_download_failed">Не удалось скачать обновление. Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="update_install_failed">Не удалось открыть установщик. Разрешите установку из этого источника и повторите.</string>
+    <string name="update_check_failed">Не удалось проверить обновления: %1$s</string>
     <string name="update_available_title">Доступна версия %1$s</string>
     <string name="update_available_text">Скачайте и установите обновление. APK подписан тем же ключом.</string>
     <string name="update_button">Обновить</string>

@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 data class UpdateInfo(
@@ -17,6 +18,11 @@ data class UpdateInfo(
 /**
  * Проверка обновлений через GitHub Releases.
  * Никакого сервера: приложение читает публичный API репозитория.
+ *
+ * Возвращает:
+ *  - success(UpdateInfo) — есть новая версия;
+ *  - success(null)       — обновлений нет;
+ *  - failure             — не удалось проверить (нет сети, GitHub недоступен и т.п.).
  */
 object UpdateChecker {
 
@@ -26,7 +32,7 @@ object UpdateChecker {
         .callTimeout(45, TimeUnit.SECONDS)
         .build()
 
-    suspend fun check(context: Context): UpdateInfo? = withContext(Dispatchers.IO) {
+    suspend fun check(context: Context): Result<UpdateInfo?> = withContext(Dispatchers.IO) {
         runCatching {
             val request = Request.Builder()
                 .url("https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases/latest")
@@ -35,8 +41,12 @@ object UpdateChecker {
                 .build()
 
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@use null
-                val json = JSONObject(response.body?.string() ?: return@use null)
+                if (!response.isSuccessful) {
+                    throw IOException("GitHub ответил ${response.code}")
+                }
+                val body = response.body?.string()
+                    ?: throw IOException("Пустой ответ GitHub")
+                val json = JSONObject(body)
 
                 val tag = json.optString("tag_name", "")
                     .removePrefix("v")
@@ -46,17 +56,20 @@ object UpdateChecker {
                     return@use null
                 }
 
-                val assets = json.optJSONArray("assets") ?: return@use null
+                val assets = json.optJSONArray("assets")
+                    ?: throw IOException("В релизе нет файлов")
                 var url: String? = null
                 for (i in 0 until assets.length()) {
                     val asset = assets.optJSONObject(i) ?: continue
                     val name = asset.optString("name", "")
                     if (name.endsWith(".apk", ignoreCase = true)) {
                         url = asset.optString("browser_download_url", "")
-                        if (url.isNotEmpty()) break
+                        if (!url.isNullOrEmpty()) break
                     }
                 }
-                if (url.isNullOrEmpty()) return@use null
+                if (url.isNullOrEmpty()) {
+                    throw IOException("В релизе нет APK")
+                }
 
                 UpdateInfo(
                     version = tag,
@@ -64,7 +77,7 @@ object UpdateChecker {
                     notes = json.optString("body", "")
                 )
             }
-        }.getOrNull()
+        }
     }
 
     /** Сравнение версий вида 1.2.3. Возвращает >0, если a новее b. */

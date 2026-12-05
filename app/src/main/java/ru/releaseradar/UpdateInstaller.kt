@@ -2,6 +2,9 @@ package ru.releaseradar
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -55,7 +58,23 @@ object UpdateInstaller {
         }.getOrNull()
     }
 
+    /** Разрешена ли установка APK из этого приложения (Android 8+). */
+    fun canInstall(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            context.packageManager.canRequestPackageInstalls()
+
+    /** Системный экран «Установка неизвестных приложений» для нашего пакета. */
+    fun installPermissionIntent(context: Context): Intent =
+        Intent(
+            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+            Uri.parse("package:${context.packageName}")
+        )
+
     fun install(context: Context, file: File): Boolean = runCatching {
+        // Страховка: ставим только APK нашего пакета.
+        val info = context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)
+        if (info == null || info.packageName != context.packageName) return false
+
         val uri = FileProvider.getUriForFile(
             context,
             "${context.packageName}.fileprovider",

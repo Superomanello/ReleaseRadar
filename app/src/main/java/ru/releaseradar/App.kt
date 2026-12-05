@@ -82,6 +82,7 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -108,6 +109,11 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
     var pendingRestore by remember { mutableStateOf<Backup.Parsed?>(null) }
     var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
     var updateProgress by remember { mutableIntStateOf(-1) }
+    var updateChecking by remember { mutableStateOf(false) }
+    var updateChecked by remember { mutableStateOf(false) }
+    var updateError by remember { mutableStateOf<String?>(null) }
+    var updateBannerHidden by remember { mutableStateOf(false) }
+    var pendingInstall by remember { mutableStateOf<File?>(null) }
 
     fun reload() {
         artists = Store.loadArtists(context)
@@ -140,8 +146,87 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
         }
 
         // Тихая проверка обновлений при запуске.
-        runCatching {
-            UpdateChecker.check(context)?.let { updateInfo = it }
+        UpdateChecker.check(context).onSuccess { info ->
+            updateChecked = true
+            if (info != null) {
+                updateInfo = info
+                updateBannerHidden = false
+            }
+        }
+    }
+
+    // Экран разрешения «Установка неизвестных приложений»: после возврата
+    // продолжаем установку уже скачанного APK.
+    val installPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val file = pendingInstall
+        if (file != null && UpdateInstaller.canInstall(context)) {
+            pendingInstall = null
+            if (!UpdateInstaller.install(context, file)) {
+                updateError = context.getString(R.string.update_install_failed)
+            }
+        }
+    }
+
+    fun checkUpdates(manual: Boolean) {
+        if (updateChecking) return
+        scope.launch {
+            updateChecking = true
+            updateError = null
+            val result = UpdateChecker.check(context)
+            updateChecking = false
+            updateChecked = true
+
+            result.onSuccess { info ->
+                if (info != null) {
+                    updateInfo = info
+                    updateBannerHidden = false
+                } else if (manual) {
+                    updateInfo = null
+                }
+            }.onFailure { error ->
+                if (manual) {
+                    updateError = context.getString(
+                        R.string.update_check_failed,
+                        error.message ?: ""
+                    )
+                }
+            }
+        }
+    }
+
+    fun installUpdate() {
+        val info = updateInfo ?: return
+        if (updateProgress >= 0) return
+
+        scope.launch {
+            updateError = null
+            updateProgress = 0
+            val file = UpdateInstaller.download(context, info.url) { percent ->
+                updateProgress = percent
+            }
+            updateProgress = -1
+
+            if (file == null) {
+                updateError = context.getString(R.string.update_download_failed)
+                return@launch
+            }
+
+            if (UpdateInstaller.canInstall(context)) {
+                if (!UpdateInstaller.install(context, file)) {
+                    updateError = context.getString(R.string.update_install_failed)
+                }
+            } else {
+                pendingInstall = file
+                runCatching {
+                    installPermissionLauncher.launch(
+                        UpdateInstaller.installPermissionIntent(context)
+                    )
+                }.onFailure {
+                    updateError = context.getString(R.string.update_install_failed)
+                }
+            }
         }
     }
 
@@ -394,6 +479,13 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                 onBack = { showSettings = false },
                 onThemeChange = onThemeChange,
                 onCheckNow = { startCheck() },
+                updateInfo = updateInfo,
+                updateProgress = updateProgress,
+                updateError = updateError,
+                updateChecking = updateChecking,
+                updateChecked = updateChecked,
+                onCheckUpdates = { checkUpdates(manual = true) },
+                onInstallUpdate = { installUpdate() },
                 onExportArtists = { exportArtistsLauncher.launch("artists.txt") },
                 onBackup = { backupLauncher.launch("releaseradar-backup.json") },
                 onRestore = {
@@ -421,6 +513,18 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                     status = status,
                     busy = busy
                 )
+
+                updateInfo?.let { info ->
+                    if (!updateBannerHidden) {
+                        UpdateBanner(
+                            version = info.version,
+                            progress = updateProgress,
+                            error = updateError,
+                            onInstall = { installUpdate() },
+                            onLater = { updateBannerHidden = true }
+                        )
+                    }
+                }
 
                 Row(
                     Modifier
@@ -605,60 +709,6 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
             }
         }
     }
-
-    updateInfo?.let { info ->
-        AlertDialog(
-            onDismissRequest = {
-                if (updateProgress < 0) updateInfo = null
-            },
-            title = { Text(stringResource(R.string.update_available_title, info.version)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.update_available_text))
-                    if (updateProgress >= 0) {
-                        Spacer(Modifier.height(12.dp))
-                        LinearProgressIndicator(
-                            progress = { updateProgress / 100f },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            stringResource(R.string.update_downloading, updateProgress),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = updateProgress < 0,
-                    onClick = {
-                        scope.launch {
-                            updateProgress = 0
-                            val file = UpdateInstaller.download(context, info.url) { p ->
-                                updateProgress = p
-                            }
-                            if (file == null) {
-                                updateProgress = -1
-                                status = context.getString(R.string.update_error)
-                            } else {
-                                updateProgress = -1
-                                updateInfo = null
-                                status = context.getString(R.string.update_install)
-                                UpdateInstaller.install(context, file)
-                            }
-                        }
-                    }
-                ) { Text(stringResource(R.string.update_button)) }
-            },
-            dismissButton = {
-                TextButton(
-                    enabled = updateProgress < 0,
-                    onClick = { updateInfo = null }
-                ) { Text(stringResource(R.string.later)) }
-            }
-        )
-    }
 }
 
 @Composable
@@ -702,6 +752,70 @@ private fun StatusCard(
             if (busy) {
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdateBanner(
+    version: String,
+    progress: Int,
+    error: String?,
+    onInstall: () -> Unit,
+    onLater: () -> Unit
+) {
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text(
+                stringResource(R.string.update_banner_title, version),
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.update_available_text),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (progress >= 0) {
+                Spacer(Modifier.height(10.dp))
+                LinearProgressIndicator(
+                    progress = { progress / 100f },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.update_downloading, progress),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            error?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = onInstall,
+                    enabled = progress < 0,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(stringResource(R.string.update_install_now), fontSize = 13.sp)
+                }
+                TextButton(onClick = onLater, enabled = progress < 0) {
+                    Text(stringResource(R.string.later), fontSize = 13.sp)
+                }
             }
         }
     }
@@ -879,6 +993,13 @@ private fun SettingsScreen(
     onBack: () -> Unit,
     onThemeChange: (String, Boolean) -> Unit,
     onCheckNow: () -> Unit,
+    updateInfo: UpdateInfo?,
+    updateProgress: Int,
+    updateError: String?,
+    updateChecking: Boolean,
+    updateChecked: Boolean,
+    onCheckUpdates: () -> Unit,
+    onInstallUpdate: () -> Unit,
     onExportArtists: () -> Unit,
     onBackup: () -> Unit,
     onRestore: () -> Unit,
@@ -899,8 +1020,6 @@ private fun SettingsScreen(
     var telegramEnabled by remember { mutableStateOf(prefs.telegramEnabled) }
     var telegramToken by remember { mutableStateOf(prefs.telegramToken) }
     var telegramChat by remember { mutableStateOf(prefs.telegramChatId) }
-    var updateChecking by remember { mutableStateOf(false) }
-    var updateResult by remember { mutableStateOf<String?>(null) }
 
     fun applyTheme(mode: String, dynamic: Boolean) {
         themeMode = mode
@@ -1206,40 +1325,63 @@ private fun SettingsScreen(
                 stringResource(R.string.current_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodyMedium
             )
-            Spacer(Modifier.height(6.dp))
-            OutlinedButton(
-                enabled = !updateChecking,
-                onClick = {
-                    scope.launch {
-                        updateChecking = true
-                        updateResult = null
-                        val info = UpdateChecker.check(context)
-                        updateChecking = false
-                        if (info == null) {
-                            updateResult = context.getString(R.string.update_none)
-                        } else {
-                            updateResult = context.getString(
-                                R.string.update_available_title,
-                                info.version
-                            )
-                        }
-                    }
-                }
-            ) {
+            Spacer(Modifier.height(8.dp))
+
+            if (updateInfo != null) {
                 Text(
-                    stringResource(
-                        if (updateChecking) R.string.update_checking
-                        else R.string.check_updates
-                    ),
-                    fontSize = 12.sp
+                    stringResource(R.string.update_available_title, updateInfo.version),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium
                 )
+                if (updateProgress >= 0) {
+                    Spacer(Modifier.height(8.dp))
+                    LinearProgressIndicator(
+                        progress = { updateProgress / 100f },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.update_downloading, updateProgress),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = onInstallUpdate,
+                    enabled = updateProgress < 0,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(stringResource(R.string.update_install_now), fontSize = 13.sp)
+                }
+            } else {
+                OutlinedButton(
+                    enabled = !updateChecking,
+                    onClick = onCheckUpdates
+                ) {
+                    Text(
+                        stringResource(
+                            if (updateChecking) R.string.update_checking
+                            else R.string.check_updates
+                        ),
+                        fontSize = 12.sp
+                    )
+                }
+                if (updateChecked && !updateChecking) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.update_none),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-            updateResult?.let {
-                Spacer(Modifier.height(4.dp))
+
+            updateError?.let {
+                Spacer(Modifier.height(6.dp))
                 Text(
                     it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.error
                 )
             }
         }

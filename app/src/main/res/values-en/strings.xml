@@ -104,6 +104,11 @@
     <string name="check_updates">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_none">You are up to date</string>
+    <string name="update_banner_title">Version %1$s available</string>
+    <string name="update_install_now">Download and install</string>
+    <string name="update_download_failed">Could not download the update. Check your internet connection and try again.</string>
+    <string name="update_install_failed">Could not open the installer. Allow installing from this source and try again.</string>
+    <string name="update_check_failed">Could not check for updates: %1$s</string>
     <string name="update_available_title">Version %1$s available</string>
     <string name="update_available_text">Download and install the update. The APK is signed with the same key.</string>
     <string name="update_button">Update</string>
