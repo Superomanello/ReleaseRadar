@@ -67,15 +67,19 @@ object ReleaseChecker {
                     }
                 }
 
-                val found = runCatching {
+                var failed = false
+                val found = try {
                     ReleaseApi.fetchReleases(artist, sources)
-                }.getOrElse { error ->
+                } catch (error: Exception) {
                     Log.w("ReleaseChecker", "Ошибка для ${artist.name}: ${error.message}")
-                    failedNames.add(artist.name)
+                    failed = true
                     emptyList()
                 }
 
-                if (found.isEmpty()) failedNames.add(artist.name)
+                // Пустой ответ — не ошибка, если хотя бы у одного включённого
+                // источника есть ID артиста. Иначе проверять нечего.
+                if (!hasUsableSource(artist, sources)) failed = true
+                if (failed) failedNames.add(artist.name)
 
                 found.forEach { release ->
                     val date = release.date ?: return@forEach
@@ -127,4 +131,11 @@ object ReleaseChecker {
             )
         }
     }
+
+    /** Есть ли у артиста ID хотя бы у одного включённого источника. */
+    private fun hasUsableSource(artist: Artist, sources: SourceFlags): Boolean =
+        (sources.itunes && artist.itunesId != null) ||
+            (sources.yandex && artist.yandexId != null) ||
+            (sources.deezer && artist.deezerId != null) ||
+            (sources.musicBrainz && artist.musicBrainzId != null)
 }
