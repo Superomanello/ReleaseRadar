@@ -14,7 +14,7 @@ import java.time.format.DateTimeFormatter
  */
 object AppLog {
 
-    private const val FILE_NAME = "app.log"
+    private const val FILE_NAME = "app-log.txt"
     private const val MAX_BYTES = 256 * 1024L
     private const val KEEP_LINES = 1000
 

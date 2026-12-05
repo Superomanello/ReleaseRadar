@@ -365,9 +365,13 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                 importProgress = (index + 1) to todo.size
                 val artist = withContext(Dispatchers.IO) { ReleaseApi.resolveArtist(name, sources) }
                 if (artist != null) {
-                    list.add(artist)
-                    existing.add(artist.name.lowercase())
-                    added++
+                    if (artist.name.lowercase() in existing) {
+                        // Такой артист уже есть (например, другое написание имени).
+                    } else {
+                        list.add(artist)
+                        existing.add(artist.name.lowercase())
+                        added++
+                    }
                 } else {
                     notFound.add(name)
                 }
@@ -1008,7 +1012,7 @@ private fun ReleasesList(releases: List<Release>) {
         contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(releases, key = { it.key }) { release ->
+        items(releases) { release ->
             ReleaseCard(release, release.firstSeen > now - WEEK_MS)
         }
     }
@@ -1095,7 +1099,7 @@ private fun ArtistsList(artists: List<Artist>, onDelete: (Artist) -> Unit) {
         contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(artists, key = { it.name.lowercase() }) { artist ->
+        items(artists) { artist ->
             Card(Modifier.fillMaxWidth()) {
                 Row(
                     Modifier.padding(horizontal = 12.dp, vertical = 8.dp),

@@ -33,13 +33,13 @@ object Store {
                     imageUrl = o.optString("imageUrl", "").ifEmpty { null },
                     addedAt = o.optLong("addedAt", 0L)
                 )
-            }
+            }.distinctBy { it.name.lowercase() }
         }.getOrDefault(emptyList())
     }
 
     fun saveArtists(c: Context, list: List<Artist>) = synchronized(lock) {
         val arr = JSONArray()
-        list.forEach { a ->
+        list.distinctBy { it.name.lowercase() }.forEach { a ->
             arr.put(JSONObject().apply {
                 put("name", a.name)
                 put("itunesId", a.itunesId ?: JSONObject.NULL)
