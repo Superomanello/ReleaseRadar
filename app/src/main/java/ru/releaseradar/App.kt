@@ -833,6 +833,8 @@ private fun SettingsScreen(
     var useDeezer by remember { mutableStateOf(prefs.useDeezer) }
     var useMusicBrainz by remember { mutableStateOf(prefs.useMusicBrainz) }
     var windowDays by remember { mutableIntStateOf(prefs.windowDays) }
+    var checkHour by remember { mutableIntStateOf(prefs.checkHour) }
+    var checkMinute by remember { mutableIntStateOf(prefs.checkMinute) }
     var themeMode by remember { mutableStateOf(prefs.themeMode) }
     var dynamicColor by remember { mutableStateOf(prefs.dynamicColor) }
     var telegramEnabled by remember { mutableStateOf(prefs.telegramEnabled) }
@@ -853,12 +855,14 @@ private fun SettingsScreen(
         TimePickerDialog(
             context,
             { _, hour, minute ->
+                checkHour = hour
+                checkMinute = minute
                 prefs.checkHour = hour
                 prefs.checkMinute = minute
                 Scheduler.scheduleNext(context)
             },
-            prefs.checkHour,
-            prefs.checkMinute,
+            checkHour,
+            checkMinute,
             true
         ).show()
     }
@@ -945,7 +949,7 @@ private fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        stringResource(R.string.check_time, formatHourMinute(prefs.checkHour, prefs.checkMinute)),
+                        stringResource(R.string.check_time, formatHourMinute(checkHour, checkMinute)),
                         modifier = Modifier.weight(1f),
                         fontWeight = FontWeight.Medium
                     )
@@ -953,6 +957,26 @@ private fun SettingsScreen(
                         stringResource(R.string.check_short),
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 13.sp
+                    )
+                }
+            }
+        }
+
+        item {
+            Text(
+                stringResource(R.string.window_days, windowDays),
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(30, 45, 60, 90).forEach { days ->
+                    FilterChip(
+                        selected = windowDays == days,
+                        onClick = {
+                            windowDays = days
+                            prefs.windowDays = days
+                        },
+                        label = { Text("$days") }
                     )
                 }
             }

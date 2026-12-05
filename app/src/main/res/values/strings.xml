@@ -58,6 +58,7 @@
 
     <string name="section_schedule">Расписание</string>
     <string name="check_time">Время проверки: %1$s</string>
+    <string name="window_days">Окно новинок: %1$d дн.</string>
     <string name="exact_alarm">Точные будильники</string>
     <string name="exact_alarm_desc">Разрешите, чтобы проверка шла ровно в заданное время.</string>
     <string name="exact_alarm_grant">Разрешить</string>

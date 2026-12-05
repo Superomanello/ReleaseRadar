@@ -58,6 +58,7 @@
 
     <string name="section_schedule">Schedule</string>
     <string name="check_time">Check time: %1$s</string>
+    <string name="window_days">New release window: %1$d days</string>
     <string name="exact_alarm">Exact alarms</string>
     <string name="exact_alarm_desc">Allow checks to run exactly at the set time.</string>
     <string name="exact_alarm_grant">Allow</string>
