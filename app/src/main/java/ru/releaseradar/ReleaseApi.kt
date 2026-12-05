@@ -83,7 +83,8 @@ object ReleaseApi {
                 itunesId = itunesId,
                 deezerId = deezerId,
                 yandexId = yandexId,
-                musicBrainzId = musicBrainzId
+                musicBrainzId = musicBrainzId,
+                imageUrl = fetchArtistImage(yandexId, deezerId, sources)
             )
         }
 
@@ -104,8 +105,42 @@ object ReleaseApi {
             if (sources.musicBrainz && result.musicBrainzId == null) {
                 searchMusicBrainzArtist(result.name)?.let { result = result.copy(musicBrainzId = it.first) }
             }
+            if (result.imageUrl == null) {
+                fetchArtistImage(result.yandexId, result.deezerId, sources)?.let {
+                    result = result.copy(imageUrl = it)
+                }
+            }
             result
         }
+
+    /**
+     * Фото артиста. iTunes его не отдаёт, поэтому берём у Яндекса,
+     * а если его нет — у Deezer.
+     */
+    private fun fetchArtistImage(
+        yandexId: Long?,
+        deezerId: Long?,
+        sources: SourceFlags
+    ): String? {
+        if (sources.yandex && yandexId != null) {
+            val url = "https://api.music.yandex.net/artists/$yandexId"
+            val json = getJson(url, minGapMs = 300L)
+            val uri = json?.optJSONObject("result")
+                ?.optJSONObject("artist")
+                ?.optJSONObject("cover")
+                ?.optString("uri", "")
+                .orEmpty()
+            yandexCover(uri)?.let { return it }
+        }
+        if (sources.deezer && deezerId != null) {
+            val url = "https://api.deezer.com/artist/$deezerId"
+            val json = getJson(url, minGapMs = 400L)
+            val pic = json?.optString("picture_xl", "").orEmpty()
+                .ifBlank { json?.optString("picture_big", "").orEmpty() }
+            if (pic.isNotBlank()) return pic
+        }
+        return null
+    }
 
     // ---------------------------------------------------------------- релизы
 

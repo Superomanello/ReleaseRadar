@@ -16,6 +16,7 @@ data class Artist(
     val deezerId: Long? = null,
     val yandexId: Long? = null,
     val musicBrainzId: String? = null,
+    val imageUrl: String? = null,
     val addedAt: Long = System.currentTimeMillis()
 )
 

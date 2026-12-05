@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -18,9 +19,16 @@ import java.util.concurrent.TimeUnit
 
 object Scheduler {
 
+    private const val TAG = "Scheduler"
+
     private const val PERIODIC_NAME = "daily_safety_check"
     private const val IMMEDIATE_NAME = "check_now"
+    private const val RETRY_NAME = "network_retry"
     private const val ALARM_REQUEST = 2001
+
+    /** Сколько раз подряд переносить проверку, если сети нет (примерно сутки). */
+    private const val MAX_NETWORK_RETRIES = 23
+    private const val RETRY_DELAY_MINUTES = 60L
 
     /** Ставит будильник на ближайшее заданное время и страховочную периодическую задачу. */
     fun scheduleNext(context: Context) {
@@ -69,18 +77,47 @@ object Scheduler {
         )
     }
 
-    /** Разовая проверка (будильник, кнопка, виджет). */
+    /**
+     * Разовая проверка (будильник, кнопка, виджет).
+     * Сеть намеренно не требуется жёстко: если её нет, Worker сам перенесёт
+     * проверку на час вперёд и попробует снова.
+     */
     fun enqueueCheck(context: Context) {
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
-        val request = OneTimeWorkRequestBuilder<CheckWorker>()
-            .setConstraints(constraints)
-            .build()
+        val request = OneTimeWorkRequestBuilder<CheckWorker>().build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             IMMEDIATE_NAME,
             ExistingWorkPolicy.KEEP,
             request
         )
+    }
+
+    /**
+     * Перенос проверки на час вперёд (нет сети или источники не ответили).
+     * Не более MAX_NETWORK_RETRIES раз подряд — потом ждём следующую плановую.
+     */
+    fun scheduleNetworkRetry(context: Context) {
+        val prefs = Settings(context)
+        if (prefs.retryCount >= MAX_NETWORK_RETRIES) {
+            Log.i(TAG, "Лимит переносов исчерпан, жду следующую плановую проверку")
+            prefs.retryCount = 0
+            return
+        }
+        prefs.retryCount += 1
+
+        val request = OneTimeWorkRequestBuilder<CheckWorker>()
+            .setInitialDelay(RETRY_DELAY_MINUTES, TimeUnit.MINUTES)
+            .addTag(RETRY_NAME)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            RETRY_NAME,
+            ExistingWorkPolicy.REPLACE,
+            request
+        )
+        Log.i(TAG, "Проверка перенесена на час (попытка ${prefs.retryCount})")
+    }
+
+    /** Отменяет запланированный перенос, если проверка уже прошла вручную. */
+    fun cancelNetworkRetry(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(RETRY_NAME)
     }
 }

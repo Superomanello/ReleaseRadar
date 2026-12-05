@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -115,6 +116,29 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
 
     LaunchedEffect(Unit) {
         reload()
+
+        // Один раз дозаполняем фото артистам, добавленным до появления аватарок.
+        if (!prefs.imageBackfillDone) {
+            val all = withContext(Dispatchers.IO) {
+                val list = Store.loadArtists(context).toMutableList()
+                var changed = false
+                for (i in list.indices) {
+                    if (list[i].imageUrl != null) continue
+                    val fixed = runCatching {
+                        ReleaseApi.ensureIds(list[i], prefs.sources())
+                    }.getOrNull() ?: continue
+                    if (fixed != list[i]) {
+                        list[i] = fixed
+                        changed = true
+                    }
+                }
+                if (changed) Store.saveArtists(context, list)
+                list
+            }
+            prefs.imageBackfillDone = true
+            artists = all
+        }
+
         // Тихая проверка обновлений при запуске.
         runCatching {
             UpdateChecker.check(context)?.let { updateInfo = it }
@@ -192,6 +216,11 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
             busy = true
             status = context.getString(R.string.status_checking)
             val result = ReleaseChecker.check(context) { message -> status = message }
+            // Если проверка прошла, отменяем запланированный перенос.
+            if (result.checked > 0 && result.failed < result.checked) {
+                prefs.retryCount = 0
+                Scheduler.cancelNetworkRetry(context)
+            }
             reload()
             lastCheck = prefs.lastCheck
             busy = false
@@ -784,6 +813,8 @@ private fun ArtistsList(artists: List<Artist>, onDelete: (Artist) -> Unit) {
                     Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    ArtistAvatar(artist.name, artist.imageUrl)
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(artist.name, fontWeight = FontWeight.SemiBold)
                         val ids = listOfNotNull(
@@ -809,6 +840,34 @@ private fun ArtistsList(artists: List<Artist>, onDelete: (Artist) -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ArtistAvatar(name: String, url: String?) {
+    Box(
+        Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            name.trim().take(1).uppercase(),
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            fontSize = 18.sp
+        )
+        if (!url.isNullOrBlank()) {
+            AsyncImage(
+                model = url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+            )
         }
     }
 }

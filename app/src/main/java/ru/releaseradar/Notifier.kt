@@ -21,6 +21,7 @@ object Notifier {
     private const val ID_RELEASES = 1001
     private const val ID_CHECK_FAILED = 1002
     private const val ID_IMPORT_FAILED = 1003
+    private const val ID_CHECK_POSTPONED = 1004
 
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -108,6 +109,20 @@ object Notifier {
             context.getString(R.string.notification_check_failed_title),
             lines,
             text
+        )
+    }
+
+    /** Проверка перенесена: сети нет, повтор через час. */
+    fun notifyCheckPostponed(context: Context) {
+        ensureChannels(context)
+        if (!canNotify(context)) return
+
+        post(
+            context,
+            CHANNEL_STATUS,
+            ID_CHECK_POSTPONED,
+            context.getString(R.string.notification_check_postponed_title),
+            listOf(context.getString(R.string.notification_check_postponed_text))
         )
     }
 

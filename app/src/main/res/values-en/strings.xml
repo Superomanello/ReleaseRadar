@@ -141,6 +141,8 @@
     <string name="notification_soon_prefix">Coming soon: </string>
     <string name="notification_check_failed_title">Check failed</string>
     <string name="notification_check_failed_generic">Could not check releases. Check your internet connection and try again.</string>
+    <string name="notification_check_postponed_title">Check postponed</string>
+    <string name="notification_check_postponed_text">No internet. I will retry automatically in an hour.</string>
     <string name="notification_import_failed_title">Could not add artists</string>
 
     <plurals name="telegram_digest_header">

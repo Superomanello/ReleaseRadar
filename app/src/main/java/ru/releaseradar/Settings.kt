@@ -48,6 +48,16 @@ class Settings(context: Context) {
         get() = p.getLong("last_check", 0L)
         set(v) = p.edit().putLong("last_check", v).apply()
 
+    /** Сколько раз подряд проверка переносилась из-за отсутствия сети. */
+    var retryCount: Int
+        get() = p.getInt("network_retry_count", 0)
+        set(v) = p.edit().putInt("network_retry_count", v).apply()
+
+    /** Один раз дозаполняем фото артистам, добавленным в старых версиях. */
+    var imageBackfillDone: Boolean
+        get() = p.getBoolean("image_backfill_done", false)
+        set(v) = p.edit().putBoolean("image_backfill_done", v).apply()
+
     // Оформление
     var themeMode: String
         get() = p.getString("theme_mode", "system") ?: "system"

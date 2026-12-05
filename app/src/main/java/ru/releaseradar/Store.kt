@@ -30,6 +30,7 @@ object Store {
                     deezerId = o.optLongOrNull("deezerId"),
                     yandexId = o.optLongOrNull("yandexId"),
                     musicBrainzId = o.optString("musicBrainzId", "").ifEmpty { null },
+                    imageUrl = o.optString("imageUrl", "").ifEmpty { null },
                     addedAt = o.optLong("addedAt", 0L)
                 )
             }
@@ -45,6 +46,7 @@ object Store {
                 put("deezerId", a.deezerId ?: JSONObject.NULL)
                 put("yandexId", a.yandexId ?: JSONObject.NULL)
                 put("musicBrainzId", a.musicBrainzId ?: JSONObject.NULL)
+                put("imageUrl", a.imageUrl ?: JSONObject.NULL)
                 put("addedAt", a.addedAt)
             })
         }

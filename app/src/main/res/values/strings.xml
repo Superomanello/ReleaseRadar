@@ -141,6 +141,8 @@
     <string name="notification_soon_prefix">Скоро: </string>
     <string name="notification_check_failed_title">Проверка не удалась</string>
     <string name="notification_check_failed_generic">Не удалось проверить релизы. Проверьте интернет и повторите.</string>
+    <string name="notification_check_postponed_title">Проверка отложена</string>
+    <string name="notification_check_postponed_text">Интернета нет. Повторю автоматически через час.</string>
     <string name="notification_import_failed_title">Не удалось добавить артистов</string>
 
     <plurals name="telegram_digest_header">
