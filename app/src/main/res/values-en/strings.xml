@@ -49,6 +49,16 @@
     <string name="delete_all_clear_releases">Also clear release history</string>
     <string name="delete_all_button">Delete all</string>
     <string name="status_deleted_all">All artists deleted: %1$d</string>
+    <string name="logs_open">Event log</string>
+    <string name="logs_title">Event log</string>
+    <string name="logs_empty">Empty for now — checks, imports, errors and updates will appear here.</string>
+    <string name="logs_sort_new">Newest first</string>
+    <string name="logs_sort_old">Oldest first</string>
+    <string name="logs_export">Export</string>
+    <string name="logs_clear">Clear</string>
+    <string name="logs_cleared">Log cleared</string>
+    <string name="logs_export_done">Log saved</string>
+    <string name="close">Close</string>
 
     <string name="settings_title">Settings</string>
     <string name="section_sources">Sources</string>

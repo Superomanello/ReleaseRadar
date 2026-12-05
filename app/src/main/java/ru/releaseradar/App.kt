@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -72,6 +73,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -116,6 +118,9 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
     var updateError by remember { mutableStateOf<String?>(null) }
     var updateBannerHidden by remember { mutableStateOf(false) }
     var pendingInstall by remember { mutableStateOf<File?>(null) }
+    var showLogs by remember { mutableStateOf(false) }
+    var logLines by remember { mutableStateOf<List<String>>(emptyList()) }
+    var logsNewestFirst by remember { mutableStateOf(true) }
 
     fun reload() {
         artists = Store.loadArtists(context)
@@ -182,12 +187,15 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
 
             result.onSuccess { info ->
                 if (info != null) {
+                    AppLog.i("Update", "Доступна версия ${info.version}")
                     updateInfo = info
                     updateBannerHidden = false
                 } else if (manual) {
+                    AppLog.i("Update", "Обновлений нет")
                     updateInfo = null
                 }
             }.onFailure { error ->
+                AppLog.w("Update", "Не удалось проверить обновления: ${error.message}")
                 if (manual) {
                     updateError = context.getString(
                         R.string.update_check_failed,
@@ -205,16 +213,19 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
         scope.launch {
             updateError = null
             updateProgress = 0
+            AppLog.i("Update", "Скачивание ${info.version}: ${info.url}")
             val file = UpdateInstaller.download(context, info.url) { percent ->
                 updateProgress = percent
             }
             updateProgress = -1
 
             if (file == null) {
+                AppLog.e("Update", "Не удалось скачать обновление")
                 updateError = context.getString(R.string.update_download_failed)
                 return@launch
             }
 
+            AppLog.i("Update", "Скачано: ${file.length()} байт")
             if (UpdateInstaller.canInstall(context)) {
                 if (!UpdateInstaller.install(context, file)) {
                     updateError = context.getString(R.string.update_install_failed)
@@ -302,6 +313,7 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
         scope.launch {
             busy = true
             status = context.getString(R.string.status_checking)
+            AppLog.i("App", "Ручная проверка запущена")
             val result = ReleaseChecker.check(context) { message -> status = message }
             // Если проверка прошла, отменяем запланированный перенос.
             if (result.checked > 0 && result.failed < result.checked) {
@@ -332,6 +344,7 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
             busy = true
             status = context.getString(R.string.import_reading)
             val names = withContext(Dispatchers.IO) { readNames(context, uri) }
+            AppLog.i("Import", "В файле имён: ${names.size}")
             if (names.isEmpty()) {
                 busy = false
                 status = context.getString(R.string.import_empty)
@@ -366,6 +379,10 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
             }
 
             withContext(Dispatchers.IO) { Store.saveArtists(context, list) }
+            AppLog.i(
+                "Import",
+                "Импорт завершён: добавлено $added, не найдено ${notFound.size}"
+            )
             reload()
             importProgress = null
             busy = false
@@ -403,6 +420,18 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                 writeText(context, uri, Backup.toJson(context))
             }
             status = context.getString(if (ok) R.string.backup_done else R.string.export_error)
+        }
+    }
+
+    // Экспорт журнала событий в TXT.
+    val logsExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val text = withContext(Dispatchers.IO) { AppLog.read().joinToString("\n") }
+            val ok = withContext(Dispatchers.IO) { writeText(context, uri, text) }
+            status = context.getString(if (ok) R.string.logs_export_done else R.string.export_error)
         }
     }
 
@@ -496,6 +525,10 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                     )
                 },
                 onDeleteAllArtists = { showDeleteAll = true },
+                onOpenLogs = {
+                    logLines = AppLog.read()
+                    showLogs = true
+                },
                 onStatus = { message -> status = message }
             )
         } else {
@@ -697,6 +730,10 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                     val count = artists.size
                     Store.saveArtists(context, emptyList())
                     if (clearReleases) Store.saveReleases(context, emptyList())
+                    AppLog.i(
+                        "App",
+                        "Удалены все артисты: $count, история релизов очищена: $clearReleases"
+                    )
                     showDeleteAll = false
                     reload()
                     ReleaseWidgetProvider.updateAll(context)
@@ -716,6 +753,94 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
         )
     }
 
+    if (showLogs) {
+        val visible = if (logsNewestFirst) logLines.asReversed() else logLines
+        Dialog(onDismissRequest = { showLogs = false }) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                tonalElevation = 4.dp
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        stringResource(R.string.logs_title),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp
+                    )
+                    Spacer(Modifier.height(8.dp))
+
+                    if (visible.isEmpty()) {
+                        Text(
+                            stringResource(R.string.logs_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        LazyColumn(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 420.dp)
+                        ) {
+                            items(visible) { line ->
+                                Text(
+                                    line,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    modifier = Modifier.padding(vertical = 1.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(
+                            onClick = {
+                                logLines = AppLog.read()
+                                logsNewestFirst = !logsNewestFirst
+                            }
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (logsNewestFirst) R.string.logs_sort_old
+                                    else R.string.logs_sort_new
+                                ),
+                                fontSize = 12.sp
+                            )
+                        }
+                        TextButton(
+                            enabled = logLines.isNotEmpty(),
+                            onClick = { logsExportLauncher.launch("releaseradar-log.txt") }
+                        ) {
+                            Text(stringResource(R.string.logs_export), fontSize = 12.sp)
+                        }
+                        TextButton(
+                            enabled = logLines.isNotEmpty(),
+                            onClick = {
+                                AppLog.clear()
+                                logLines = emptyList()
+                                status = context.getString(R.string.logs_cleared)
+                            }
+                        ) {
+                            Text(
+                                stringResource(R.string.logs_clear),
+                                color = MaterialTheme.colorScheme.error,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = { showLogs = false }) {
+                            Text(stringResource(R.string.close))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     pendingRestore?.let { parsed ->
         AlertDialog(
             onDismissRequest = { pendingRestore = null },
@@ -724,6 +849,7 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     val (a, r) = Backup.restore(context, parsed)
+                    AppLog.i("App", "Восстановление из копии: артистов $a, релизов $r")
                     pendingRestore = null
                     reload()
                     status = context.getString(R.string.restore_done, a, r)
@@ -1052,6 +1178,7 @@ private fun SettingsScreen(
     onBackup: () -> Unit,
     onRestore: () -> Unit,
     onDeleteAllArtists: () -> Unit,
+    onOpenLogs: () -> Unit,
     onStatus: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -1338,6 +1465,11 @@ private fun SettingsScreen(
                                     else R.string.telegram_test_fail
                                 )
                             )
+                            AppLog.i(
+                                "Telegram",
+                                if (ok) "Тестовое сообщение отправлено"
+                                else "Тестовое сообщение не отправлено"
+                            )
                         }
                     }
                 ) { Text(stringResource(R.string.telegram_test), fontSize = 12.sp) }
@@ -1364,6 +1496,10 @@ private fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onRestore) {
                 Text(stringResource(R.string.restore), fontSize = 12.sp)
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = onOpenLogs) {
+                Text(stringResource(R.string.logs_open), fontSize = 12.sp)
             }
             Spacer(Modifier.height(4.dp))
             TextButton(onClick = onDeleteAllArtists) {

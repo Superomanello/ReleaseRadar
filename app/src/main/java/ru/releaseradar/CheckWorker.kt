@@ -1,7 +1,6 @@
 package ru.releaseradar
 
 import android.content.Context
-import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 
@@ -16,7 +15,7 @@ class CheckWorker(
         return try {
             // Сети нет — не ждём её внутри задачи, а переносим проверку на час.
             if (!Network.isOnline(applicationContext)) {
-                Log.i(TAG, "Нет сети — переношу проверку на час")
+                AppLog.i(TAG, "Нет сети — переношу проверку на час")
                 if (prefs.retryCount == 0) {
                     Notifier.notifyCheckPostponed(applicationContext)
                 }
@@ -26,7 +25,7 @@ class CheckWorker(
             }
 
             val result = ReleaseChecker.check(applicationContext)
-            Log.i(
+            AppLog.i(
                 TAG,
                 "Проверено: ${result.checked}, новых: ${result.fresh}, ошибок: ${result.failed}"
             )
@@ -44,7 +43,7 @@ class CheckWorker(
             ReleaseWidgetProvider.updateAll(applicationContext)
             Result.success()
         } catch (e: Exception) {
-            Log.e(TAG, "Ошибка фоновой проверки", e)
+            AppLog.e(TAG, "Ошибка фоновой проверки", e)
             if (prefs.retryCount == 0) {
                 Notifier.notifyCheckFailed(
                     applicationContext,

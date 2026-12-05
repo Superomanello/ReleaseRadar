@@ -49,6 +49,16 @@
     <string name="delete_all_clear_releases">Также очистить историю релизов</string>
     <string name="delete_all_button">Удалить всех</string>
     <string name="status_deleted_all">Удалены все артисты: %1$d</string>
+    <string name="logs_open">Журнал событий</string>
+    <string name="logs_title">Журнал событий</string>
+    <string name="logs_empty">Пока пусто — здесь появятся проверки, импорт, ошибки и обновления.</string>
+    <string name="logs_sort_new">Новые сверху</string>
+    <string name="logs_sort_old">Старые сверху</string>
+    <string name="logs_export">Экспорт</string>
+    <string name="logs_clear">Очистить</string>
+    <string name="logs_cleared">Журнал очищен</string>
+    <string name="logs_export_done">Журнал сохранён</string>
+    <string name="close">Закрыть</string>
 
     <string name="settings_title">Настройки</string>
     <string name="section_sources">Источники</string>

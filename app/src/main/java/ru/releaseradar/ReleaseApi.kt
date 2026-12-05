@@ -1,6 +1,5 @@
 package ru.releaseradar
 
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -497,7 +496,7 @@ object ReleaseApi {
                         }
 
                         !response.isSuccessful -> {
-                            Log.w(TAG, "HTTP ${response.code}: $url")
+                            AppLog.w(TAG, "HTTP ${response.code}: $url")
                             return null
                         }
 
@@ -508,7 +507,7 @@ object ReleaseApi {
                     }
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "Ошибка запроса: ${e.message}")
+                AppLog.w(TAG, "Ошибка запроса: ${e.message}")
                 Thread.sleep(1000L * (attempt + 1))
                 lastCall.set(System.currentTimeMillis())
             }

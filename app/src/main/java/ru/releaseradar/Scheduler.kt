@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -98,7 +97,7 @@ object Scheduler {
     fun scheduleNetworkRetry(context: Context) {
         val prefs = Settings(context)
         if (prefs.retryCount >= MAX_NETWORK_RETRIES) {
-            Log.i(TAG, "Лимит переносов исчерпан, жду следующую плановую проверку")
+            AppLog.i(TAG, "Лимит переносов исчерпан, жду следующую плановую проверку")
             prefs.retryCount = 0
             return
         }
@@ -113,7 +112,7 @@ object Scheduler {
             ExistingWorkPolicy.REPLACE,
             request
         )
-        Log.i(TAG, "Проверка перенесена на час (попытка ${prefs.retryCount})")
+        AppLog.i(TAG, "Проверка перенесена на час (попытка ${prefs.retryCount})")
     }
 
     /** Отменяет запланированный перенос, если проверка уже прошла вручную. */

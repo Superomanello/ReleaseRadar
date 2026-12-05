@@ -1,7 +1,6 @@
 package ru.releaseradar
 
 import android.content.Context
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -38,6 +37,8 @@ object ReleaseChecker {
             val artists = Store.loadArtists(context)
             if (artists.isEmpty() || !sources.any) return@withContext Result(0, 0, 0)
 
+            AppLog.i("ReleaseChecker", "Начало проверки: артистов ${artists.size}")
+
             // Дополняем ID, если пользователь включил новый источник.
             val updatedArtists = ArrayList<Artist>(artists.size)
             var artistsChanged = false
@@ -71,7 +72,7 @@ object ReleaseChecker {
                 val found = try {
                     ReleaseApi.fetchReleases(artist, sources)
                 } catch (error: Exception) {
-                    Log.w("ReleaseChecker", "Ошибка для ${artist.name}: ${error.message}")
+                    AppLog.w("ReleaseChecker", "Ошибка для ${artist.name}: ${error.message}")
                     failed = true
                     emptyList()
                 }
@@ -92,6 +93,11 @@ object ReleaseChecker {
 
             // Если пользователь удалил всех артистов прямо во время проверки,
             // не воскрешаем список и не сохраняем «новинки».
+            AppLog.i(
+                "ReleaseChecker",
+                "Итог: новых ${fresh.size}, ошибок ${failedNames.size} из ${updatedArtists.size}"
+            )
+
             if (Store.loadArtists(context).isEmpty()) {
                 prefs.lastCheck = System.currentTimeMillis()
                 return@withContext Result(0, 0, 0)
@@ -114,7 +120,7 @@ object ReleaseChecker {
                         prefs.telegramChatId,
                         digest
                     )
-                    if (!sent) Log.w("ReleaseChecker", "Не удалось отправить дайджест в Telegram")
+                    if (!sent) AppLog.w("ReleaseChecker", "Не удалось отправить дайджест в Telegram")
                 }
             }
 
