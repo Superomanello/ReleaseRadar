@@ -90,6 +90,13 @@ object ReleaseChecker {
                 }
             }
 
+            // Если пользователь удалил всех артистов прямо во время проверки,
+            // не воскрешаем список и не сохраняем «новинки».
+            if (Store.loadArtists(context).isEmpty()) {
+                prefs.lastCheck = System.currentTimeMillis()
+                return@withContext Result(0, 0, 0)
+            }
+
             if (fresh.isNotEmpty()) {
                 val stored = (fresh.map { it.copy(notified = true) } + existing)
                     .distinctBy { it.key }

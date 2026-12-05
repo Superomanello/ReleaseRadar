@@ -43,6 +43,12 @@
     <string name="delete_title">Delete artist?</string>
     <string name="delete_text">“%1$s” will be removed from the list. Found releases stay in history.</string>
     <string name="delete_button">Delete</string>
+    <string name="delete_all_artists">Delete all artists</string>
+    <string name="delete_all_title">Delete all artists?</string>
+    <string name="delete_all_text">Artists to delete: %1$d. This cannot be undone.</string>
+    <string name="delete_all_clear_releases">Also clear release history</string>
+    <string name="delete_all_button">Delete all</string>
+    <string name="status_deleted_all">All artists deleted: %1$d</string>
 
     <string name="settings_title">Settings</string>
     <string name="section_sources">Sources</string>

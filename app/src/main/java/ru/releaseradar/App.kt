@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -106,6 +107,7 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
     var importProgress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var lastCheck by remember { mutableLongStateOf(prefs.lastCheck) }
     var pendingDelete by remember { mutableStateOf<Artist?>(null) }
+    var showDeleteAll by remember { mutableStateOf(false) }
     var pendingRestore by remember { mutableStateOf<Backup.Parsed?>(null) }
     var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
     var updateProgress by remember { mutableIntStateOf(-1) }
@@ -493,6 +495,7 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                         arrayOf("application/json", "text/plain", "application/octet-stream")
                     )
                 },
+                onDeleteAllArtists = { showDeleteAll = true },
                 onStatus = { message -> status = message }
             )
         } else {
@@ -662,6 +665,51 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
+
+    if (showDeleteAll) {
+        var clearReleases by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { showDeleteAll = false },
+            title = { Text(stringResource(R.string.delete_all_title)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.delete_all_text, artists.size))
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = clearReleases,
+                            onCheckedChange = { clearReleases = it }
+                        )
+                        Text(
+                            stringResource(R.string.delete_all_clear_releases),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val count = artists.size
+                    Store.saveArtists(context, emptyList())
+                    if (clearReleases) Store.saveReleases(context, emptyList())
+                    showDeleteAll = false
+                    reload()
+                    ReleaseWidgetProvider.updateAll(context)
+                    status = context.getString(R.string.status_deleted_all, count)
+                }) {
+                    Text(
+                        stringResource(R.string.delete_all_button),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteAll = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             }
@@ -1003,6 +1051,7 @@ private fun SettingsScreen(
     onExportArtists: () -> Unit,
     onBackup: () -> Unit,
     onRestore: () -> Unit,
+    onDeleteAllArtists: () -> Unit,
     onStatus: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -1315,6 +1364,14 @@ private fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onRestore) {
                 Text(stringResource(R.string.restore), fontSize = 12.sp)
+            }
+            Spacer(Modifier.height(4.dp))
+            TextButton(onClick = onDeleteAllArtists) {
+                Text(
+                    stringResource(R.string.delete_all_artists),
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 12.sp
+                )
             }
         }
 

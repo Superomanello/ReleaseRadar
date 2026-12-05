@@ -43,6 +43,12 @@
     <string name="delete_title">Удалить артиста?</string>
     <string name="delete_text">«%1$s» будет убран из списка. Найденные релизы останутся в истории.</string>
     <string name="delete_button">Удалить</string>
+    <string name="delete_all_artists">Удалить всех артистов</string>
+    <string name="delete_all_title">Удалить всех артистов?</string>
+    <string name="delete_all_text">Будет удалено артистов: %1$d. Это действие нельзя отменить.</string>
+    <string name="delete_all_clear_releases">Также очистить историю релизов</string>
+    <string name="delete_all_button">Удалить всех</string>
+    <string name="status_deleted_all">Удалены все артисты: %1$d</string>
 
     <string name="settings_title">Настройки</string>
     <string name="section_sources">Источники</string>
