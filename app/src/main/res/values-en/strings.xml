@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Release Radar</string>
+
+    <string name="topbar_subtitle">daily release check</string>
+    <string name="action_check_now">Check now</string>
+    <string name="action_settings">Settings</string>
+    <string name="tab_releases">Releases</string>
+    <string name="tab_artists">Artists</string>
+
+    <string name="status_summary">Artists: %1$d · releases: %2$d</string>
+    <string name="status_new_week">New in the last 7 days: %1$d</string>
+    <string name="status_last_check">Last check: %1$s</string>
+    <string name="status_never_checked">Not checked yet</string>
+    <string name="status_checking">Checking releases…</string>
+    <string name="status_no_new">No new releases</string>
+    <string name="status_new_count">New releases: %1$d</string>
+    <string name="status_failed_suffix"> · failed: %1$d</string>
+    <string name="status_deleted">Deleted: %1$s</string>
+    <string name="status_added">Added: %1$d</string>
+    <string name="status_added_notfound">Added: %1$d, not found: %2$d</string>
+    <string name="status_searching">Searching for “%1$s” (%2$d/%3$d)…</string>
+
+    <string name="import_txt">Import TXT</string>
+    <string name="add_artist_short">Artist</string>
+    <string name="check_short">Check</string>
+    <string name="import_reading">Reading file…</string>
+    <string name="import_empty">No artist names found in the file</string>
+    <string name="import_progress">Adding artists: %1$d of %2$d</string>
+    <string name="import_wait">This may take a few minutes</string>
+    <string name="import_finished_title">Import finished</string>
+    <string name="import_finished_text">Added: %1$d\nNot found: %2$d</string>
+    <string name="import_not_found_title">Not found</string>
+
+    <string name="add_title">Add artist</string>
+    <string name="add_hint">Artist name</string>
+    <string name="add_multiline_hint">You can paste multiple names, one per line.</string>
+    <string name="add_button">Add</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="settings_back">Back</string>
+
+    <string name="delete_title">Delete artist?</string>
+    <string name="delete_text">“%1$s” will be removed from the list. Found releases stay in history.</string>
+    <string name="delete_button">Delete</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="section_sources">Sources</string>
+    <string name="source_itunes">iTunes</string>
+    <string name="source_itunes_desc">Primary source, works in Russia</string>
+    <string name="source_yandex">Yandex Music</string>
+    <string name="source_yandex_desc">Public API, no token, best Russian catalog</string>
+    <string name="source_deezer">Deezer</string>
+    <string name="source_deezer_desc">Catalog may be incomplete in Russia</string>
+    <string name="source_musicbrainz">MusicBrainz</string>
+    <string name="source_musicbrainz_desc">May be blocked by some providers</string>
+    <string name="source_disabled">Enable at least one source</string>
+
+    <string name="section_schedule">Schedule</string>
+    <string name="check_time">Check time: %1$s</string>
+    <string name="exact_alarm">Exact alarms</string>
+    <string name="exact_alarm_desc">Allow checks to run exactly at the set time.</string>
+    <string name="exact_alarm_grant">Allow</string>
+
+    <string name="section_theme">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic_color">Wallpaper colors</string>
+    <string name="dynamic_color_desc">Material You (Android 12+)</string>
+
+    <string name="section_telegram">Telegram digest</string>
+    <string name="telegram_enabled">Send digest to Telegram</string>
+    <string name="telegram_token">Bot token</string>
+    <string name="telegram_chat">chat_id</string>
+    <string name="telegram_get_chat">Get chat_id</string>
+    <string name="telegram_test">Test</string>
+    <string name="telegram_test_ok">Test message sent</string>
+    <string name="telegram_test_fail">Failed to send. Check the token and chat_id.</string>
+    <string name="telegram_get_ok">chat_id: %1$s</string>
+    <string name="telegram_get_fail">Could not get chat_id. Send /start to the bot and retry.</string>
+    <string name="telegram_desc">No server: the app calls the Bot API directly.</string>
+    <string name="telegram_hint">Create a bot via @BotFather, paste the token, send /start to the bot and tap “Get chat_id”.</string>
+    <string name="telegram_not_configured">Enter the token and chat_id first</string>
+
+    <string name="section_data">Data</string>
+    <string name="export_artists">Export artists (TXT)</string>
+    <string name="backup">Backup (JSON)</string>
+    <string name="restore">Restore from backup</string>
+    <string name="export_done">Artists list saved</string>
+    <string name="backup_done">Backup saved</string>
+    <string name="restore_confirm_title">Restore data?</string>
+    <string name="restore_confirm_text">Artists and releases from the backup will be merged with current data.</string>
+    <string name="restore_confirm">Restore</string>
+    <string name="restore_done">Restored: %1$d artists, %2$d releases</string>
+    <string name="restore_invalid">This does not look like a backup file</string>
+    <string name="export_error">Failed to save the file</string>
+    <string name="error">Error</string>
+
+    <string name="section_update">Updates</string>
+    <string name="current_version">Version: %1$s</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_none">You are up to date</string>
+    <string name="update_available_title">Version %1$s available</string>
+    <string name="update_available_text">Download and install the update. The APK is signed with the same key.</string>
+    <string name="update_button">Update</string>
+    <string name="later">Later</string>
+    <string name="update_downloading">Downloading update… %1$d%%</string>
+    <string name="update_install">Opening installer…</string>
+    <string name="update_error">Failed to download the update</string>
+
+    <string name="empty_releases">Nothing yet.\nImport a TXT list of artists\nor add one manually.</string>
+    <string name="empty_artists">Artist list is empty.\nTap “Import TXT”.</string>
+    <string name="new_badge">NEW</string>
+
+    <string name="type_album">Album</string>
+    <string name="type_ep">EP</string>
+    <string name="type_single">Single</string>
+    <string name="type_other">Release</string>
+
+    <string name="source_label_itunes">iTunes</string>
+    <string name="source_label_yandex">Yandex</string>
+    <string name="source_label_deezer">Deezer</string>
+    <string name="source_label_musicbrainz">MusicBrainz</string>
+    <string name="source_unknown">Source</string>
+
+    <string name="widget_title">Release Radar</string>
+    <string name="widget_empty">No data yet. Open the app and add artists.</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_description">Latest releases from your favorite artists</string>
+
+    <string name="notification_channel_releases">New releases</string>
+    <string name="notification_channel_releases_desc">Notifications about new albums and singles from your favorite artists</string>
+    <string name="notification_channel_status">Check status</string>
+    <string name="notification_channel_status_desc">Notifications about check and artist import errors</string>
+    <string name="notification_new_one">New release</string>
+    <string name="notification_new_many">New releases: %1$d</string>
+    <string name="notification_soon_prefix">Coming soon: </string>
+    <string name="notification_check_failed_title">Check failed</string>
+    <string name="notification_check_failed_generic">Could not check releases. Check your internet connection and try again.</string>
+    <string name="notification_import_failed_title">Could not add artists</string>
+
+    <plurals name="telegram_digest_header">
+        <item quantity="one">🎵 New release</item>
+        <item quantity="other">🎵 New releases: %1$d</item>
+    </plurals>
+
+    <plurals name="notification_check_failed">
+        <item quantity="one">Failed to check %1$d artist</item>
+        <item quantity="other">Failed to check %1$d artists</item>
+    </plurals>
+
+    <plurals name="notification_import_failed">
+        <item quantity="one">%1$d artist not found</item>
+        <item quantity="other">%1$d artists not found</item>
+    </plurals>
+</resources>

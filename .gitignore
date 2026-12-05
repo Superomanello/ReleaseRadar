@@ -1,0 +1,28 @@
+# Gradle
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+.tools/
+build_log.txt
+
+# Android Studio
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Ключи подписи — никогда не публиковать
+keystore/
+keystore.properties
+*.jks
+*.keystore
+
+# Готовые APK не храним в git, они публикуются в Releases
+*.apk
+
+# Служебное
+.DS_Store
+Thumbs.db

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Радар релизов</string>
+
+    <string name="topbar_subtitle">ежедневная проверка новинок</string>
+    <string name="action_check_now">Проверить сейчас</string>
+    <string name="action_settings">Настройки</string>
+    <string name="tab_releases">Релизы</string>
+    <string name="tab_artists">Артисты</string>
+
+    <string name="status_summary">Артистов: %1$d · релизов: %2$d</string>
+    <string name="status_new_week">Новых за 7 дней: %1$d</string>
+    <string name="status_last_check">Последняя проверка: %1$s</string>
+    <string name="status_never_checked">Проверка ещё не запускалась</string>
+    <string name="status_checking">Проверяю релизы…</string>
+    <string name="status_no_new">Новых релизов нет</string>
+    <string name="status_new_count">Новых релизов: %1$d</string>
+    <string name="status_failed_suffix"> · не удалось проверить: %1$d</string>
+    <string name="status_deleted">Удалён: %1$s</string>
+    <string name="status_added">Добавлено: %1$d</string>
+    <string name="status_added_notfound">Добавлено: %1$d, не найдено: %2$d</string>
+    <string name="status_searching">Ищу «%1$s» (%2$d/%3$d)…</string>
+
+    <string name="import_txt">Импорт TXT</string>
+    <string name="add_artist_short">Артист</string>
+    <string name="check_short">Проверить</string>
+    <string name="import_reading">Читаю файл…</string>
+    <string name="import_empty">В файле не найдено имён</string>
+    <string name="import_progress">Добавляю артистов: %1$d из %2$d</string>
+    <string name="import_wait">Это может занять несколько минут</string>
+    <string name="import_finished_title">Импорт завершён</string>
+    <string name="import_finished_text">Добавлено: %1$d\nНе найдено: %2$d</string>
+    <string name="import_not_found_title">Не найдены</string>
+
+    <string name="add_title">Добавить артиста</string>
+    <string name="add_hint">Имя артиста</string>
+    <string name="add_multiline_hint">Можно вставить несколько имён — по одному на строку.</string>
+    <string name="add_button">Добавить</string>
+    <string name="cancel">Отмена</string>
+    <string name="done">Готово</string>
+    <string name="settings_back">Назад</string>
+
+    <string name="delete_title">Удалить артиста?</string>
+    <string name="delete_text">«%1$s» будет убран из списка. Найденные релизы останутся в истории.</string>
+    <string name="delete_button">Удалить</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="section_sources">Источники</string>
+    <string name="source_itunes">iTunes</string>
+    <string name="source_itunes_desc">Основной источник, работает в РФ</string>
+    <string name="source_yandex">Яндекс Музыка</string>
+    <string name="source_yandex_desc">Публичный API, без токена, лучший русский каталог</string>
+    <string name="source_deezer">Deezer</string>
+    <string name="source_deezer_desc">Каталог в РФ может быть неполным</string>
+    <string name="source_musicbrainz">MusicBrainz</string>
+    <string name="source_musicbrainz_desc">Может быть недоступен у некоторых провайдеров</string>
+    <string name="source_disabled">Включите хотя бы один источник</string>
+
+    <string name="section_schedule">Расписание</string>
+    <string name="check_time">Время проверки: %1$s</string>
+    <string name="exact_alarm">Точные будильники</string>
+    <string name="exact_alarm_desc">Разрешите, чтобы проверка шла ровно в заданное время.</string>
+    <string name="exact_alarm_grant">Разрешить</string>
+
+    <string name="section_theme">Оформление</string>
+    <string name="theme">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="dynamic_color">Цвета обоев</string>
+    <string name="dynamic_color_desc">Material You (Android 12+)</string>
+
+    <string name="section_telegram">Telegram-дайджест</string>
+    <string name="telegram_enabled">Отправлять дайджест в Telegram</string>
+    <string name="telegram_token">Токен бота</string>
+    <string name="telegram_chat">chat_id</string>
+    <string name="telegram_get_chat">Узнать chat_id</string>
+    <string name="telegram_test">Проверить</string>
+    <string name="telegram_test_ok">Тестовое сообщение отправлено</string>
+    <string name="telegram_test_fail">Не удалось отправить. Проверьте токен и chat_id.</string>
+    <string name="telegram_get_ok">chat_id: %1$s</string>
+    <string name="telegram_get_fail">Не удалось получить chat_id. Напишите боту /start и повторите.</string>
+    <string name="telegram_desc">Без сервера: приложение само отправляет сообщение через Bot API.</string>
+    <string name="telegram_hint">Создайте бота у @BotFather, вставьте токен, напишите боту /start и нажмите «Узнать chat_id».</string>
+    <string name="telegram_not_configured">Сначала укажите токен и chat_id</string>
+
+    <string name="section_data">Данные</string>
+    <string name="export_artists">Экспорт артистов (TXT)</string>
+    <string name="backup">Резервная копия (JSON)</string>
+    <string name="restore">Восстановить из копии</string>
+    <string name="export_done">Список артистов сохранён</string>
+    <string name="backup_done">Резервная копия сохранена</string>
+    <string name="restore_confirm_title">Восстановить данные?</string>
+    <string name="restore_confirm_text">Артисты и релизы из копии добавятся к текущим.</string>
+    <string name="restore_confirm">Восстановить</string>
+    <string name="restore_done">Восстановлено: артистов %1$d, релизов %2$d</string>
+    <string name="restore_invalid">Файл не похож на резервную копию</string>
+    <string name="export_error">Не удалось сохранить файл</string>
+    <string name="error">Ошибка</string>
+
+    <string name="section_update">Обновления</string>
+    <string name="current_version">Версия: %1$s</string>
+    <string name="check_updates">Проверить обновления</string>
+    <string name="update_checking">Проверяю обновления…</string>
+    <string name="update_none">Обновлений нет</string>
+    <string name="update_available_title">Доступна версия %1$s</string>
+    <string name="update_available_text">Скачайте и установите обновление. APK подписан тем же ключом.</string>
+    <string name="update_button">Обновить</string>
+    <string name="later">Позже</string>
+    <string name="update_downloading">Скачиваю обновление… %1$d%%</string>
+    <string name="update_install">Открываю установщик…</string>
+    <string name="update_error">Не удалось скачать обновление</string>
+
+    <string name="empty_releases">Пока пусто.\nИмпортируйте TXT-список артистов\nили добавьте вручную.</string>
+    <string name="empty_artists">Список артистов пуст.\nНажмите «Импорт TXT».</string>
+    <string name="new_badge">NEW</string>
+
+    <string name="type_album">Альбом</string>
+    <string name="type_ep">EP</string>
+    <string name="type_single">Сингл</string>
+    <string name="type_other">Релиз</string>
+
+    <string name="source_label_itunes">iTunes</string>
+    <string name="source_label_yandex">Яндекс</string>
+    <string name="source_label_deezer">Deezer</string>
+    <string name="source_label_musicbrainz">MusicBrainz</string>
+    <string name="source_unknown">Источник</string>
+
+    <string name="widget_title">Радар релизов</string>
+    <string name="widget_empty">Пока нет данных. Откройте приложение и добавьте артистов.</string>
+    <string name="widget_refresh">Обновить</string>
+    <string name="widget_description">Последние релизы любимых артистов</string>
+
+    <string name="notification_channel_releases">Новые релизы</string>
+    <string name="notification_channel_releases_desc">Сообщения о новых альбомах и синглах любимых артистов</string>
+    <string name="notification_channel_status">Статус проверки</string>
+    <string name="notification_channel_status_desc">Сообщения об ошибках проверки и добавления артистов</string>
+    <string name="notification_new_one">Новый релиз</string>
+    <string name="notification_new_many">Новые релизы: %1$d</string>
+    <string name="notification_soon_prefix">Скоро: </string>
+    <string name="notification_check_failed_title">Проверка не удалась</string>
+    <string name="notification_check_failed_generic">Не удалось проверить релизы. Проверьте интернет и повторите.</string>
+    <string name="notification_import_failed_title">Не удалось добавить артистов</string>
+
+    <plurals name="telegram_digest_header">
+        <item quantity="one">🎵 Новый релиз</item>
+        <item quantity="other">🎵 Новые релизы: %1$d</item>
+    </plurals>
+
+    <plurals name="notification_check_failed">
+        <item quantity="one">Не удалось проверить %1$d артиста</item>
+        <item quantity="other">Не удалось проверить %1$d артистов</item>
+    </plurals>
+
+    <plurals name="notification_import_failed">
+        <item quantity="one">Не найден %1$d артист</item>
+        <item quantity="other">Не найдено %1$d артистов</item>
+    </plurals>
+</resources>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Радар релизов — новые альбомы любимых артистов</title>
+  <meta name="description" content="Android-приложение, которое каждый день проверяет новые релизы артистов из вашего списка и присылает уведомления.">
+  <style>
+    :root {
+      --bg: #141218;
+      --card: #1e1b26;
+      --primary: #c5bfff;
+      --accent: #7c6cf0;
+      --text: #ece9f5;
+      --muted: #a9a3bd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #2b2350 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+    header { text-align: center; padding: 32px 0 8px; }
+    .logo {
+      width: 96px; height: 96px; margin: 0 auto 18px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #5b4bd6, #2a2050);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 20px 40px rgba(91, 75, 214, .35);
+    }
+    .logo span { font-size: 44px; }
+    h1 { font-size: 34px; margin: 0 0 8px; letter-spacing: -.5px; }
+    .lead { color: var(--muted); font-size: 18px; margin: 0 auto 28px; max-width: 600px; }
+    .download {
+      display: inline-block; padding: 14px 30px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), #5b4bd6);
+      color: #fff; text-decoration: none; font-weight: 600; font-size: 17px;
+      box-shadow: 0 12px 28px rgba(124, 108, 240, .35);
+      transition: transform .15s ease;
+    }
+    .download:hover { transform: translateY(-2px); }
+    .meta { color: var(--muted); font-size: 13px; margin-top: 12px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px; margin: 44px 0 8px;
+    }
+    .card {
+      background: var(--card); border: 1px solid #2e2940;
+      border-radius: 18px; padding: 20px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 17px; color: var(--primary); }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    section { margin-top: 44px; }
+    h2 { font-size: 22px; margin-bottom: 12px; }
+    ul { color: var(--muted); padding-left: 20px; }
+    li { margin: 6px 0; }
+    code {
+      background: #272234; padding: 2px 6px; border-radius: 6px;
+      font-size: 13px; color: #d8d2ff;
+    }
+    footer {
+      margin-top: 52px; padding-top: 20px; border-top: 1px solid #2e2940;
+      color: var(--muted); font-size: 13px; text-align: center;
+    }
+    a { color: var(--primary); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span>📡</span></div>
+    <h1>Радар релизов</h1>
+    <p class="lead">
+      Каждый день проверяет новые альбомы, EP и синглы артистов из вашего списка
+      и присылает уведомление. Без сервера, без VPN, всё работает на телефоне.
+    </p>
+    <a class="download" href="https://github.com/Superomanello/ReleaseRadar/releases/latest">
+      Скачать APK
+    </a>
+    <div class="meta">Android 8.0+ · обновляется прямо из приложения</div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Три источника</h3>
+      <p>iTunes, Яндекс Музыка и Deezer. Можно включить MusicBrainz. Источники объединяются, дубли отсекаются.</p>
+    </div>
+    <div class="card">
+      <h3>Своё время</h3>
+      <p>Проверка запускается ровно в выбранный час. После перезагрузки расписание восстанавливается.</p>
+    </div>
+    <div class="card">
+      <h3>Обложки и виджет</h3>
+      <p>Релизы показываются с обложками. Виджет на рабочем столе всегда под рукой.</p>
+    </div>
+    <div class="card">
+      <h3>Telegram-дайджест</h3>
+      <p>Приложение само отправляет новые релизы в Telegram через Bot API — сервер не нужен.</p>
+    </div>
+    <div class="card">
+      <h3>Бэкап и экспорт</h3>
+      <p>Список артистов выгружается в TXT, все данные — в JSON. Восстановление в одно касание.</p>
+    </div>
+    <div class="card">
+      <h3>Темы и языки</h3>
+      <p>Светлая, тёмная и системная тема, цвета обоев на Android 12+, интерфейс на русском и английском.</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>Как начать</h2>
+    <ul>
+      <li>Скачайте APK и установите (разрешите установку из этого источника).</li>
+      <li>Разрешите уведомления и точные будильники.</li>
+      <li>Импортируйте TXT-список артистов или добавьте их вручную.</li>
+      <li>Выберите время проверки в настройках — дальше всё автоматически.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Формат TXT</h2>
+    <p>Одно имя на строку. Пустые строки и строки, начинающиеся с <code>#</code>, игнорируются. Поддерживаются UTF-8 и Windows-1251.</p>
+  </section>
+
+  <section>
+    <h2>Обновления</h2>
+    <p>
+      APK подписан постоянным ключом. Приложение само проверяет
+      <a href="https://github.com/Superomanello/ReleaseRadar/releases">GitHub Releases</a>
+      и предлагает установить новую версию — скачивать вручную не нужно.
+    </p>
+  </section>
+
+  <section>
+    <h2>Приватность</h2>
+    <p>Данные хранятся только на телефоне. Токен Telegram-бота и chat_id никуда не отправляются, кроме api.telegram.org. Аналитики и рекламы нет.</p>
+  </section>
+
+  <footer>
+    © 2026 Release Radar · <a href="https://github.com/Superomanello/ReleaseRadar">GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
