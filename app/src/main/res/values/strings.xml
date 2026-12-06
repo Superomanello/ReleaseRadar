@@ -119,7 +119,6 @@
     <string name="section_update">Обновления</string>
     <string name="section_stats">Статистика</string>
     <string name="stats_users">Пользователей приложения: %1$d</string>
-    <string name="stats_users_unknown">Пользователей приложения: пока нет данных</string>
     <string name="stats_downloads">Скачиваний APK: %1$d (с обновлениями)</string>
     <string name="stats_refresh">Обновить</string>
     <string name="stats_loading">Считаю…</string>

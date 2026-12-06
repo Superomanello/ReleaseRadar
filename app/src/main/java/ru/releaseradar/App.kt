@@ -1619,8 +1619,7 @@ private fun SettingsScreen(
             var statsEnabled by remember { mutableStateOf(prefs.statsEnabled) }
 
             Text(
-                if (users > 0) stringResource(R.string.stats_users, users)
-                else stringResource(R.string.stats_users_unknown),
+                stringResource(R.string.stats_users, users),
                 style = MaterialTheme.typography.bodyMedium
             )
             downloads?.let { count ->

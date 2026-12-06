@@ -119,7 +119,6 @@
     <string name="section_update">Updates</string>
     <string name="section_stats">Statistics</string>
     <string name="stats_users">App users: %1$d</string>
-    <string name="stats_users_unknown">App users: no data yet</string>
     <string name="stats_downloads">APK downloads: %1$d (including updates)</string>
     <string name="stats_refresh">Refresh</string>
     <string name="stats_loading">Counting…</string>
