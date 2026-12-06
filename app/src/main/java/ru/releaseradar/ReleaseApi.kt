@@ -463,13 +463,8 @@ object ReleaseApi {
         }
     }
 
-    private fun contentKey(artist: String, title: String, date: String?): String {
-        val year = date?.take(4) ?: ""
-        return normalize(artist) + "|" + normalize(title) + "|" + year
-    }
-
-    private fun normalize(s: String): String =
-        s.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "")
+    private fun contentKey(artist: String, title: String, date: String?): String =
+        ReleaseIdentity.of(artist, title, date)
 
     /**
      * GET с общим ограничением частоты. При 403/429/503 делает паузу и повторяет.

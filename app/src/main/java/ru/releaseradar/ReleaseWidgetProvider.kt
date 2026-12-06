@@ -46,9 +46,18 @@ class ReleaseWidgetProvider : AppWidgetProvider() {
         ) {
             val views = RemoteViews(context.packageName, R.layout.release_widget)
 
-            val releases = Store.loadReleases(context)
-                .sortedByDescending { it.date ?: "" }
-                .take(5)
+            val today = java.time.LocalDate.now()
+            val todayText = today.toString()
+            val yesterdayText = today.minusDays(1).toString()
+            val stored = Store.loadReleases(context)
+
+            val recent = stored
+                .filter { it.date != null && it.date in yesterdayText..todayText }
+                .sortedByDescending { it.date }
+            val upcoming = stored
+                .filter { it.date != null && it.date > todayText }
+                .sortedBy { it.date }
+            val releases = (recent + upcoming).take(5)
 
             val body = if (releases.isEmpty()) {
                 context.getString(R.string.widget_empty)

@@ -52,10 +52,11 @@ object ReleaseChecker {
             if (artistsChanged) Store.saveArtists(context, updatedArtists)
 
             val existing = Store.loadReleases(context)
-            val seen = existing.map { it.key }.toHashSet()
+            val seen = existing.map { ReleaseIdentity.of(it) }.toHashSet()
 
             val today = LocalDate.now()
-            val cutoff = today.minusDays(prefs.windowDays.toLong()).toString()
+            // Показываем новинки за последние сутки, а не за неделю.
+            val cutoff = today.minusDays(1).toString()
             val horizon = today.plusDays(30).toString()
 
             val failedNames = LinkedHashSet<String>()
@@ -84,9 +85,11 @@ object ReleaseChecker {
 
                 found.forEach { release ->
                     val date = release.date ?: return@forEach
-                    if (date >= cutoff && date <= horizon && release.key !in seen) {
+                    if (date >= cutoff && date <= horizon &&
+                        ReleaseIdentity.of(release) !in seen
+                    ) {
                         fresh.add(release)
-                        seen.add(release.key)
+                        seen.add(ReleaseIdentity.of(release))
                     }
                 }
             }
@@ -104,8 +107,7 @@ object ReleaseChecker {
             }
 
             if (fresh.isNotEmpty()) {
-                val stored = (fresh.map { it.copy(notified = true) } + existing)
-                    .distinctBy { it.key }
+                val stored = dedupeReleases(fresh.map { it.copy(notified = true) } + existing)
                 Store.saveReleases(context, stored)
 
                 Notifier.notifyReleases(context, fresh)

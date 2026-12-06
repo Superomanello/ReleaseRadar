@@ -87,10 +87,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
+private const val DAY_MS = 24L * 60 * 60 * 1000
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -542,12 +543,26 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                     .fillMaxSize()
             ) {
                 val newCount = releases.count {
-                    it.firstSeen > System.currentTimeMillis() - WEEK_MS
+                    it.firstSeen > System.currentTimeMillis() - DAY_MS
                 }
+
+                val today = LocalDate.now()
+                val todayText = today.toString()
+                val yesterdayText = today.minusDays(1).toString()
+
+                // Лента «Релизы» — только вышедшее за последние сутки.
+                val recentReleases = releases
+                    .filter { it.date != null && it.date in yesterdayText..todayText }
+                    .sortedByDescending { it.date }
+
+                // Всё, что выйдет в ближайшие 30 дней, — отдельно.
+                val upcomingReleases = releases
+                    .filter { it.date != null && it.date > todayText }
+                    .sortedBy { it.date }
 
                 StatusCard(
                     artistCount = artists.size,
-                    releaseCount = releases.size,
+                    releaseCount = recentReleases.size + upcomingReleases.size,
                     newCount = newCount,
                     lastCheck = lastCheck,
                     status = status,
@@ -617,8 +632,9 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                         onClick = { tab = 0 },
                         text = {
                             Text(
-                                "${stringResource(R.string.tab_releases)} (${releases.size})",
-                                fontSize = 13.sp
+                                "${stringResource(R.string.tab_releases)} (${recentReleases.size})",
+                                fontSize = 12.sp,
+                                maxLines = 1
                             )
                         }
                     )
@@ -627,17 +643,41 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                         onClick = { tab = 1 },
                         text = {
                             Text(
+                                "${stringResource(R.string.tab_upcoming)} (${upcomingReleases.size})",
+                                fontSize = 11.sp,
+                                maxLines = 1
+                            )
+                        }
+                    )
+                    Tab(
+                        selected = tab == 2,
+                        onClick = { tab = 2 },
+                        text = {
+                            Text(
                                 "${stringResource(R.string.tab_artists)} (${artists.size})",
-                                fontSize = 13.sp
+                                fontSize = 12.sp,
+                                maxLines = 1
                             )
                         }
                     )
                 }
 
-                if (tab == 0) {
-                    ReleasesList(releases)
-                } else {
-                    ArtistsList(artists) { artist -> pendingDelete = artist }
+                when (tab) {
+                    0 -> ReleasesList(
+                        recentReleases,
+                        stringResource(
+                            if (artists.isEmpty()) R.string.empty_releases_no_artists
+                            else R.string.empty_releases
+                        )
+                    )
+                    1 -> ReleasesList(
+                        upcomingReleases,
+                        stringResource(
+                            if (artists.isEmpty()) R.string.empty_releases_no_artists
+                            else R.string.empty_upcoming
+                        )
+                    )
+                    else -> ArtistsList(artists) { artist -> pendingDelete = artist }
                 }
             }
         }
@@ -1000,9 +1040,9 @@ private fun UpdateBanner(
 }
 
 @Composable
-private fun ReleasesList(releases: List<Release>) {
+private fun ReleasesList(releases: List<Release>, emptyText: String) {
     if (releases.isEmpty()) {
-        EmptyState(stringResource(R.string.empty_releases))
+        EmptyState(emptyText)
         return
     }
 
@@ -1013,7 +1053,7 @@ private fun ReleasesList(releases: List<Release>) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(releases) { release ->
-            ReleaseCard(release, release.firstSeen > now - WEEK_MS)
+            ReleaseCard(release, release.firstSeen > now - DAY_MS)
         }
     }
 }
@@ -1192,7 +1232,6 @@ private fun SettingsScreen(
     var useYandex by remember { mutableStateOf(prefs.useYandex) }
     var useDeezer by remember { mutableStateOf(prefs.useDeezer) }
     var useMusicBrainz by remember { mutableStateOf(prefs.useMusicBrainz) }
-    var windowDays by remember { mutableIntStateOf(prefs.windowDays) }
     var checkHour by remember { mutableIntStateOf(prefs.checkHour) }
     var checkMinute by remember { mutableIntStateOf(prefs.checkMinute) }
     var themeMode by remember { mutableStateOf(prefs.themeMode) }
@@ -1315,26 +1354,6 @@ private fun SettingsScreen(
                         stringResource(R.string.check_short),
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 13.sp
-                    )
-                }
-            }
-        }
-
-        item {
-            Text(
-                stringResource(R.string.window_days, windowDays),
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(30, 45, 60, 90).forEach { days ->
-                    FilterChip(
-                        selected = windowDays == days,
-                        onClick = {
-                            windowDays = days
-                            prefs.windowDays = days
-                        },
-                        label = { Text("$days") }
                     )
                 }
             }

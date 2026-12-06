@@ -6,10 +6,11 @@
     <string name="action_check_now">Проверить сейчас</string>
     <string name="action_settings">Настройки</string>
     <string name="tab_releases">Релизы</string>
+    <string name="tab_upcoming">Ожидают выхода</string>
     <string name="tab_artists">Артисты</string>
 
     <string name="status_summary">Артистов: %1$d · релизов: %2$d</string>
-    <string name="status_new_week">Новых за 7 дней: %1$d</string>
+    <string name="status_new_week">Новых за сутки: %1$d</string>
     <string name="status_last_check">Последняя проверка: %1$s</string>
     <string name="status_never_checked">Проверка ещё не запускалась</string>
     <string name="status_checking">Проверяю релизы…</string>
@@ -133,7 +134,9 @@
     <string name="update_install">Открываю установщик…</string>
     <string name="update_error">Не удалось скачать обновление</string>
 
-    <string name="empty_releases">Пока пусто.\nИмпортируйте TXT-список артистов\nили добавьте вручную.</string>
+    <string name="empty_releases">За последние сутки новых релизов нет.</string>
+    <string name="empty_upcoming">Пока нет релизов, которые ожидают выхода.</string>
+    <string name="empty_releases_no_artists">Пока пусто.\nИмпортируйте TXT-список артистов\nили добавьте вручную.</string>
     <string name="empty_artists">Список артистов пуст.\nНажмите «Импорт TXT».</string>
     <string name="new_badge">NEW</string>
 

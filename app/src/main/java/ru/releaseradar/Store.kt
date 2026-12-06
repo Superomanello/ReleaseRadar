@@ -75,12 +75,11 @@ object Store {
                     notified = o.optBoolean("notified", false)
                 )
             }
-        }.getOrDefault(emptyList())
+        }.getOrDefault(emptyList()).let(::dedupeReleases)
     }
 
     fun saveReleases(c: Context, list: List<Release>) = synchronized(lock) {
-        val trimmed = list
-            .distinctBy { it.key }
+        val trimmed = dedupeReleases(list)
             .sortedByDescending { it.date ?: "" }
             .take(3000)
         val arr = JSONArray()

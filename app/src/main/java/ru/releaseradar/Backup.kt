@@ -114,10 +114,10 @@ object Backup {
         Store.saveArtists(context, currentArtists)
 
         val currentReleases = Store.loadReleases(context).toMutableList()
-        val existingKeys = currentReleases.map { it.key }.toHashSet()
+        val existingKeys = currentReleases.map { ReleaseIdentity.of(it) }.toHashSet()
         var addedReleases = 0
         parsed.releases.forEach { release ->
-            if (existingKeys.add(release.key)) {
+            if (existingKeys.add(ReleaseIdentity.of(release))) {
                 currentReleases.add(release)
                 addedReleases++
             }

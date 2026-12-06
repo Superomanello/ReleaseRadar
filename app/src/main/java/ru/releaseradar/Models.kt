@@ -32,3 +32,73 @@ data class Release(
     val firstSeen: Long = System.currentTimeMillis(),
     val notified: Boolean = false
 )
+
+/**
+ * Один и тот же релиз приходит с разных платформ с разными приписками:
+ * «Song - Single», «Album (Deluxe Edition)», «Album [Remastered]».
+ * Этот объект приводит названия к общему виду, чтобы склеивать такие дубли.
+ */
+object ReleaseIdentity {
+
+    private val noiseSuffix = Regex(
+        "\\s*[-–—:]\\s*(single|ep|album|deluxe( edition)?|special edition|" +
+            "expanded edition|remaster(ed)?( edition)?|anniversary edition)\\s*$",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val noiseBrackets = Regex(
+        "[\\[(][^\\])]*(deluxe|edition|remaster|remastered|expanded|bonus|" +
+            "explicit|clean|anniversary|special|single|ep)[^\\])]*[\\])]",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val featBrackets = Regex(
+        "\\([^)]*feat\\.[^)]*\\)",
+        RegexOption.IGNORE_CASE
+    )
+
+    fun normalize(value: String): String {
+        var text = value.lowercase().trim()
+        text = text.replace(noiseSuffix, "")
+        text = text.replace(noiseBrackets, " ")
+        text = text.replace(featBrackets, " ")
+        val cleaned = text.replace(Regex("[^\\p{L}\\p{N}]+"), "")
+        if (cleaned.isNotEmpty()) return cleaned
+        // Название состояло только из служебных слов — не теряем его.
+        return value.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "")
+    }
+
+    /** Ключ одного релиза: исполнитель + название + год. Источник не учитывается. */
+    fun of(artist: String, title: String, date: String?): String {
+        val year = date?.take(4).orEmpty()
+        return normalize(artist) + "|" + normalize(title) + "|" + year
+    }
+
+    fun of(release: Release): String = of(release.artist, release.title, release.date)
+}
+
+/**
+ * Склеивает дубли одного релиза, пришедшие с разных платформ.
+ * Из пары берём обложку и ссылку, если у первой их не было.
+ */
+fun dedupeReleases(list: List<Release>): List<Release> {
+    val merged = LinkedHashMap<String, Release>()
+    for (release in list) {
+        val id = ReleaseIdentity.of(release)
+        val old = merged[id]
+        merged[id] = if (old == null) {
+            release
+        } else {
+            old.copy(
+                coverUrl = old.coverUrl ?: release.coverUrl,
+                url = old.url ?: release.url,
+                firstSeen = when {
+                    old.firstSeen == 0L -> release.firstSeen
+                    release.firstSeen == 0L -> old.firstSeen
+                    else -> minOf(old.firstSeen, release.firstSeen)
+                }
+            )
+        }
+    }
+    return merged.values.toList()
+}
