@@ -14,7 +14,7 @@ object Backup {
 
     fun toJson(context: Context): String {
         val root = JSONObject()
-        root.put("app", "ReleaseRadar")
+        root.put("app", "SoundFound")
         root.put("version", 1)
         root.put("exportedAt", System.currentTimeMillis())
 

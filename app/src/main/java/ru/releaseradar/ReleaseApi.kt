@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicLong
 object ReleaseApi {
 
     private const val TAG = "ReleaseApi"
-    private const val UA = "ReleaseRadar/1.1.0 (https://github.com/Superomanello/ReleaseRadar)"
+    private const val UA = "SoundFound/${BuildConfig.VERSION_NAME} (https://github.com/Superomanello/SoundFound)"
     private const val MIN_GAP_MS = 1200L
 
     private val client = OkHttpClient.Builder()

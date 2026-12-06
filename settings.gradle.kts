@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ReleaseRadar"
+rootProject.name = "SoundFound"
 include(":app")

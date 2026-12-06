@@ -1,4 +1,4 @@
-# Release Radar
+# SoundFound
 
 An Android app that checks your favourite artists for new albums, EPs and
 singles every day at a time you choose and sends a notification. The artist
@@ -56,7 +56,7 @@ Everything runs on the phone: no server, no always-on PC, no VPN.
 ## Ready-to-install APK
 
 The latest build is on the
-[Releases](https://github.com/Superomanello/ReleaseRadar/releases/latest) page.
+[Releases](https://github.com/Superomanello/SoundFound/releases/latest) page.
 The APK is signed with a permanent release key, so updates install over the
 previous version.
 

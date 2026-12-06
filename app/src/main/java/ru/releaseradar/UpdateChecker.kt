@@ -37,7 +37,7 @@ object UpdateChecker {
             val request = Request.Builder()
                 .url("https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases/latest")
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "ReleaseRadar/${BuildConfig.VERSION_NAME}")
+                .header("User-Agent", "SoundFound/${BuildConfig.VERSION_NAME}")
                 .build()
 
             client.newCall(request).execute().use { response ->

@@ -19,7 +19,7 @@ object Stats {
 
     private const val BASE = "https://abacus.jasoncameron.dev"
     private const val NAMESPACE = "superomanello.github.io"
-    private const val INSTALLS_KEY = "releaseradar-installs"
+    private const val INSTALLS_KEY = "soundfound-installs"
 
     /** Отмечает установку: один раз на устройство и только при согласии. */
     fun registerInstall(context: Context) {
@@ -42,7 +42,7 @@ object Stats {
     fun fetchDownloads(): Int? {
         val json = requestText(
             "https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases?per_page=100",
-            "ReleaseRadar/${BuildConfig.VERSION_NAME}"
+            "SoundFound/${BuildConfig.VERSION_NAME}"
         ) ?: return null
         return runCatching {
             val releases = JSONArray(json)
@@ -61,7 +61,7 @@ object Stats {
     }
 
     private fun requestValue(url: String): Int? {
-        val text = requestText(url, "ReleaseRadar/${BuildConfig.VERSION_NAME}") ?: return null
+        val text = requestText(url, "SoundFound/${BuildConfig.VERSION_NAME}") ?: return null
         return runCatching { JSONObject(text).optInt("value", -1) }
             .getOrNull()
             ?.takeIf { it >= 0 }

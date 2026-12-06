@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Радар релизов</string>
+    <string name="app_name">SoundFound</string>
 
     <string name="topbar_subtitle">ежедневная проверка новинок</string>
     <string name="action_check_now">Проверить сейчас</string>
@@ -178,7 +178,7 @@
     <string name="source_label_musicbrainz">MusicBrainz</string>
     <string name="source_unknown">Источник</string>
 
-    <string name="widget_title">Радар релизов</string>
+    <string name="widget_title">SoundFound</string>
     <string name="widget_empty">Пока нет данных. Откройте приложение и добавьте артистов.</string>
     <string name="widget_refresh">Обновить</string>
     <string name="widget_description">Последние релизы любимых артистов</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Release Radar</string>
+    <string name="app_name">SoundFound</string>
 
     <string name="topbar_subtitle">daily release check</string>
     <string name="action_check_now">Check now</string>
@@ -178,7 +178,7 @@
     <string name="source_label_musicbrainz">MusicBrainz</string>
     <string name="source_unknown">Source</string>
 
-    <string name="widget_title">Release Radar</string>
+    <string name="widget_title">SoundFound</string>
     <string name="widget_empty">No data yet. Open the app and add artists.</string>
     <string name="widget_refresh">Refresh</string>
     <string name="widget_description">Latest releases from your favorite artists</string>

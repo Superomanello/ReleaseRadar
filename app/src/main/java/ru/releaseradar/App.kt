@@ -552,7 +552,7 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                 onCheckUpdates = { checkUpdates(manual = true) },
                 onInstallUpdate = { installUpdate() },
                 onExportArtists = { exportArtistsLauncher.launch("artists.txt") },
-                onBackup = { backupLauncher.launch("releaseradar-backup.json") },
+                onBackup = { backupLauncher.launch("soundfound-backup.json") },
                 onRestore = {
                     restoreLauncher.launch(
                         arrayOf("application/json", "text/plain", "application/octet-stream")
@@ -979,7 +979,7 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                         }
                         TextButton(
                             enabled = logLines.isNotEmpty(),
-                            onClick = { logsExportLauncher.launch("releaseradar-log.txt") }
+                            onClick = { logsExportLauncher.launch("soundfound-log.txt") }
                         ) {
                             Text(stringResource(R.string.logs_export), fontSize = 12.sp)
                         }
@@ -1916,7 +1916,7 @@ private fun SettingsScreen(
                 onClick = {
                     runCatching {
                         uriHandler.openUri(
-                            "https://superomanello.github.io/ReleaseRadar/?lang=" +
+                            "https://superomanello.github.io/SoundFound/?lang=" +
                                 if (isRu) "ru" else "en"
                         )
                     }
@@ -1929,7 +1929,7 @@ private fun SettingsScreen(
             OutlinedButton(
                 onClick = {
                     runCatching {
-                        uriHandler.openUri("https://github.com/Superomanello/ReleaseRadar")
+                        uriHandler.openUri("https://github.com/Superomanello/SoundFound")
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
