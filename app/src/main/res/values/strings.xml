@@ -117,6 +117,19 @@
     <string name="error">Ошибка</string>
 
     <string name="section_update">Обновления</string>
+    <string name="section_stats">Статистика</string>
+    <string name="stats_users">Пользователей приложения: %1$d</string>
+    <string name="stats_users_unknown">Пользователей приложения: пока нет данных</string>
+    <string name="stats_downloads">Скачиваний APK: %1$d (с обновлениями)</string>
+    <string name="stats_refresh">Обновить</string>
+    <string name="stats_loading">Считаю…</string>
+    <string name="stats_fail">Не удалось получить статистику</string>
+    <string name="stats_switch">Участвовать в анонимном счётчике</string>
+    <string name="stats_hint">Один пустой запрос при первом запуске: отмечается только факт установки. Ни артистов, ни истории прослушивания не передаётся.</string>
+    <string name="section_links">Ссылки</string>
+    <string name="link_site">Сайт приложения</string>
+    <string name="link_github">GitHub: исходники и релизы</string>
+    <string name="links_hint">Откроется в браузере. Сайт есть на русском и английском.</string>
     <string name="current_version">Версия: %1$s</string>
     <string name="check_updates">Проверить обновления</string>
     <string name="update_checking">Проверяю обновления…</string>

@@ -117,6 +117,19 @@
     <string name="error">Error</string>
 
     <string name="section_update">Updates</string>
+    <string name="section_stats">Statistics</string>
+    <string name="stats_users">App users: %1$d</string>
+    <string name="stats_users_unknown">App users: no data yet</string>
+    <string name="stats_downloads">APK downloads: %1$d (including updates)</string>
+    <string name="stats_refresh">Refresh</string>
+    <string name="stats_loading">Counting…</string>
+    <string name="stats_fail">Could not load the statistics</string>
+    <string name="stats_switch">Take part in the anonymous counter</string>
+    <string name="stats_hint">One empty request on first launch: only the fact of installation is recorded. No artists or listening history are sent.</string>
+    <string name="section_links">Links</string>
+    <string name="link_site">App website</string>
+    <string name="link_github">GitHub: source and releases</string>
+    <string name="links_hint">Opens in your browser. The site is available in Russian and English.</string>
     <string name="current_version">Version: %1$s</string>
     <string name="check_updates">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>

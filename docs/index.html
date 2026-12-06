@@ -22,7 +22,18 @@
       color: var(--text);
       line-height: 1.6;
     }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+    .wrap { position: relative; max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+    .lang {
+      position: absolute; top: 18px; right: 20px;
+      display: flex; gap: 4px; padding: 4px;
+      background: rgba(26, 33, 31, .9); border: 1px solid #2a3633; border-radius: 12px;
+    }
+    .lang button {
+      border: 0; cursor: pointer; padding: 5px 12px; border-radius: 8px;
+      background: transparent; color: var(--muted);
+      font: inherit; font-size: 13px; font-weight: 600;
+    }
+    .lang button.active { background: var(--accent); color: #04120f; }
     header { text-align: center; padding: 32px 0 8px; }
     .logo {
       width: 96px; height: 96px; margin: 0 auto 18px;
@@ -57,6 +68,7 @@
     h2 { font-size: 22px; margin-bottom: 12px; }
     ul { color: var(--muted); padding-left: 20px; }
     li { margin: 6px 0; }
+    p { color: var(--muted); }
     code {
       background: #24302d; padding: 2px 6px; border-radius: 6px;
       font-size: 13px; color: #b8f5e9;
@@ -70,93 +82,210 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="lang">
+    <button type="button" data-lang="ru">RU</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+
   <header>
     <div class="logo"><span>📡</span></div>
     <h1>Release Radar</h1>
-    <p class="lead">
-      Checks your favourite artists for new albums, EPs and singles every day
-      and sends you a notification. No server, no VPN — everything runs on your phone.
-    </p>
-    <a class="download" href="https://github.com/Superomanello/ReleaseRadar/releases/latest">
-      Download APK
-    </a>
-    <div class="meta">Android 8.0+ · updates itself from inside the app</div>
+    <p class="lead" data-i18n="lead"></p>
+    <a class="download" data-i18n="download"
+       href="https://github.com/Superomanello/ReleaseRadar/releases/latest"></a>
+    <div class="meta" data-i18n="meta"></div>
   </header>
 
   <div class="grid">
     <div class="card">
-      <h3>Three sources</h3>
-      <p>iTunes, Yandex Music and Deezer. MusicBrainz can be enabled too. Sources are merged and duplicates removed.</p>
+      <h3 data-i18n="c1t"></h3>
+      <p data-i18n="c1p"></p>
     </div>
     <div class="card">
-      <h3>Last 24 hours</h3>
-      <p>“Releases” shows only what came out in the last 24 hours. Everything upcoming lives in the “Upcoming” tab. All sorted by release date.</p>
+      <h3 data-i18n="c2t"></h3>
+      <p data-i18n="c2p"></p>
     </div>
     <div class="card">
-      <h3>No duplicates</h3>
-      <p>The same release from iTunes, Yandex Music and Deezer is shown once, even when titles differ by suffixes.</p>
+      <h3 data-i18n="c3t"></h3>
+      <p data-i18n="c3p"></p>
     </div>
     <div class="card">
-      <h3>Your own time</h3>
-      <p>The check runs at the exact hour you choose. No internet — it retries in an hour. The schedule survives a reboot.</p>
+      <h3 data-i18n="c4t"></h3>
+      <p data-i18n="c4p"></p>
     </div>
     <div class="card">
-      <h3>Covers and widget</h3>
-      <p>Releases come with album artwork. A home-screen widget keeps the latest ones at hand.</p>
+      <h3 data-i18n="c5t"></h3>
+      <p data-i18n="c5p"></p>
     </div>
     <div class="card">
-      <h3>Telegram digest</h3>
-      <p>The app sends new releases to Telegram through the Bot API — no server required.</p>
+      <h3 data-i18n="c6t"></h3>
+      <p data-i18n="c6p"></p>
     </div>
     <div class="card">
-      <h3>Backup and export</h3>
-      <p>Your artist list exports to TXT, all data to JSON. Restore in one tap.</p>
+      <h3 data-i18n="c7t"></h3>
+      <p data-i18n="c7p"></p>
     </div>
     <div class="card">
-      <h3>Event log</h3>
-      <p>Checks, imports, errors, Telegram and updates are written to a text file. View the log in the app or save it as TXT.</p>
+      <h3 data-i18n="c8t"></h3>
+      <p data-i18n="c8p"></p>
     </div>
     <div class="card">
-      <h3>Themes and languages</h3>
-      <p>Light, dark (graphite with teal) and system theme, wallpaper colours on Android 12+, English and Russian interface.</p>
+      <h3 data-i18n="c9t"></h3>
+      <p data-i18n="c9p"></p>
     </div>
   </div>
 
   <section>
-    <h2>Getting started</h2>
+    <h2 data-i18n="startH"></h2>
     <ul>
-      <li>Download the APK and install it (allow installs from this source).</li>
-      <li>Allow notifications and exact alarms.</li>
-      <li>Import a TXT list of artists or add them manually.</li>
-      <li>Pick the check time in settings — everything else is automatic.</li>
+      <li data-i18n="start1"></li>
+      <li data-i18n="start2"></li>
+      <li data-i18n="start3"></li>
+      <li data-i18n="start4"></li>
     </ul>
   </section>
 
   <section>
-    <h2>TXT format</h2>
-    <p>One artist name per line. Empty lines and lines starting with <code>#</code> are ignored. UTF-8 and Windows-1251 are supported.</p>
+    <h2 data-i18n="txtH"></h2>
+    <p data-i18n="txtP"></p>
   </section>
 
   <section>
-    <h2>Updates</h2>
-    <p>
-      The APK is signed with a permanent key. The app checks
-      <a href="https://github.com/Superomanello/ReleaseRadar/releases">GitHub Releases</a>
-      on its own, shows an “Update available” banner and installs the new version
-      right from the app — no manual download needed. If Android has not allowed
-      installs from this source yet, the app opens the right settings screen and
-      continues the install when you come back.
-    </p>
+    <h2 data-i18n="updH"></h2>
+    <p data-i18n="updP"></p>
   </section>
 
   <section>
-    <h2>Privacy</h2>
-    <p>All data stays on your phone. The Telegram bot token and chat_id are only sent to api.telegram.org. No analytics, no ads.</p>
+    <h2 data-i18n="privH"></h2>
+    <p data-i18n="privP"></p>
   </section>
 
-  <footer>
-    © 2026 Release Radar · <a href="https://github.com/Superomanello/ReleaseRadar">GitHub</a>
-  </footer>
+  <footer data-i18n="footer"></footer>
 </div>
+
+<script>
+  const REPO = "https://github.com/Superomanello/ReleaseRadar";
+
+  const I18N = {
+    ru: {
+      title: "Радар релизов — новые альбомы любимых артистов",
+      desc: "Android-приложение, которое каждый день проверяет новые релизы артистов из вашего списка и присылает уведомления. Без сервера и VPN.",
+      lead: "Каждый день проверяет новые альбомы, EP и синглы артистов из вашего списка и присылает уведомление. Без сервера, без VPN, всё работает на телефоне.",
+      download: "Скачать APK",
+      meta: "Android 8.0+ · обновляется прямо из приложения",
+      c1t: "Три источника",
+      c1p: "iTunes, Яндекс Музыка и Deezer. Можно включить MusicBrainz. Источники объединяются, дубли отсекаются.",
+      c2t: "Лента за сутки",
+      c2p: "«Релизы» — только вышедшее за последние 24 часа. Всё будущее — во вкладке «Ожидают выхода». Всё отсортировано по дате.",
+      c3t: "Без дублей",
+      c3p: "Один релиз с iTunes, Яндекс Музыки и Deezer показывается один раз, даже если названия отличаются приписками.",
+      c4t: "Своё время",
+      c4p: "Проверка запускается ровно в выбранный час. Нет интернета — повторит через час. После перезагрузки расписание восстанавливается.",
+      c5t: "Обложки и виджет",
+      c5p: "Релизы показываются с обложками. Виджет на рабочем столе всегда под рукой.",
+      c6t: "Telegram-дайджест",
+      c6p: "Приложение само отправляет новые релизы в Telegram через Bot API — сервер не нужен.",
+      c7t: "Бэкап и экспорт",
+      c7p: "Список артистов выгружается в TXT, все данные — в JSON. Восстановление в одно касание.",
+      c8t: "Журнал событий",
+      c8p: "Проверки, импорт, ошибки, Telegram и обновления сохраняются в текстовый файл. Журнал можно посмотреть в приложении или сохранить в TXT.",
+      c9t: "Темы и языки",
+      c9p: "Светлая, тёмная (графит с бирюзой) и системная тема, цвета обоев на Android 12+, интерфейс на русском и английском.",
+      startH: "Как начать",
+      start1: "Скачать APK и установить (разрешить установку из этого источника).",
+      start2: "Разрешить уведомления и точные будильники.",
+      start3: "Импортировать TXT-список артистов или добавить их вручную.",
+      start4: "Выбрать время проверки в настройках — дальше всё само.",
+      txtH: "Формат TXT",
+      txtP: "Одна строка — один артист. Пустые строки и строки, начинающиеся с <code>#</code>, игнорируются. Поддерживаются UTF-8 и Windows-1251.",
+      updH: "Обновления",
+      updP: "APK подписан постоянным ключом. Приложение само проверяет <a href=\"" + REPO + "/releases\">GitHub Releases</a>, показывает баннер «Доступно обновление» и ставит новую версию прямо из приложения — вручную скачивать ничего не нужно. Если Android ещё не разрешил установку из этого источника, приложение откроет нужный экран настроек и продолжит установку после возврата.",
+      privH: "Приватность",
+      privP: "Все данные остаются на телефоне. Токен Telegram-бота и chat_id отправляются только на api.telegram.org. Никакой аналитики и рекламы. Единственное исключение — анонимный счётчик установок: при первом запуске приложение один раз отправляет пустой запрос на публичный счётчик; отключается в настройках.",
+      footer: "© 2026 Радар релизов · <a href=\"" + REPO + "\">GitHub</a>"
+    },
+    en: {
+      title: "Release Radar — new albums from your favourite artists",
+      desc: "An Android app that checks your artists for new releases every day and sends notifications. No server, no VPN.",
+      lead: "Checks your favourite artists for new albums, EPs and singles every day and sends you a notification. No server, no VPN — everything runs on your phone.",
+      download: "Download APK",
+      meta: "Android 8.0+ · updates itself from inside the app",
+      c1t: "Three sources",
+      c1p: "iTunes, Yandex Music and Deezer. MusicBrainz can be enabled too. Sources are merged and duplicates removed.",
+      c2t: "Last 24 hours",
+      c2p: "“Releases” shows only what came out in the last 24 hours. Everything upcoming lives in the “Upcoming” tab. All sorted by release date.",
+      c3t: "No duplicates",
+      c3p: "The same release from iTunes, Yandex Music and Deezer is shown once, even when titles differ by suffixes.",
+      c4t: "Your own time",
+      c4p: "The check runs at the exact hour you choose. No internet — it retries in an hour. The schedule survives a reboot.",
+      c5t: "Covers and widget",
+      c5p: "Releases come with album artwork. A home-screen widget keeps the latest ones at hand.",
+      c6t: "Telegram digest",
+      c6p: "The app sends new releases to Telegram through the Bot API — no server required.",
+      c7t: "Backup and export",
+      c7p: "Your artist list exports to TXT, all data to JSON. Restore in one tap.",
+      c8t: "Event log",
+      c8p: "Checks, imports, errors, Telegram and updates are written to a text file. View the log in the app or save it as TXT.",
+      c9t: "Themes and languages",
+      c9p: "Light, dark (graphite with teal) and system theme, wallpaper colours on Android 12+, English and Russian interface.",
+      startH: "Getting started",
+      start1: "Download the APK and install it (allow installs from this source).",
+      start2: "Allow notifications and exact alarms.",
+      start3: "Import a TXT list of artists or add them manually.",
+      start4: "Pick the check time in settings — everything else is automatic.",
+      txtH: "TXT format",
+      txtP: "One artist name per line. Empty lines and lines starting with <code>#</code> are ignored. UTF-8 and Windows-1251 are supported.",
+      updH: "Updates",
+      updP: "The APK is signed with a permanent key. The app checks <a href=\"" + REPO + "/releases\">GitHub Releases</a> on its own, shows an “Update available” banner and installs the new version right from the app — no manual download needed. If Android has not allowed installs from this source yet, the app opens the right settings screen and continues the install when you come back.",
+      privH: "Privacy",
+      privP: "All data stays on your phone. The Telegram bot token and chat_id are only sent to api.telegram.org. No analytics, no ads. The only exception is the anonymous install counter: on first launch the app sends one empty request to a public counter, and you can switch it off in settings.",
+      footer: "© 2026 Release Radar · <a href=\"" + REPO + "\">GitHub</a>"
+    }
+  };
+
+  const SUPPORTED = ["ru", "en"];
+
+  function detectLang() {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (q && SUPPORTED.includes(q)) return q;
+    const saved = localStorage.getItem("lang");
+    if (saved && SUPPORTED.includes(saved)) return saved;
+    const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+    return SUPPORTED.includes(nav) ? nav : "en";
+  }
+
+  function applyLang(lang) {
+    const dict = I18N[lang] || I18N.en;
+    document.documentElement.lang = lang;
+    document.title = dict.title;
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", dict.desc);
+
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      const key = el.getAttribute("data-i18n");
+      const value = dict[key];
+      if (value != null) el.innerHTML = value;
+    });
+
+    document.querySelectorAll(".lang button").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.lang === lang);
+    });
+
+    localStorage.setItem("lang", lang);
+    try {
+      history.replaceState(null, "", "?lang=" + lang);
+    } catch (e) {
+      /* file:// или старый браузер — не критично */
+    }
+  }
+
+  document.querySelectorAll(".lang button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyLang(btn.dataset.lang);
+    });
+  });
+
+  applyLang(detectLang());
+</script>
 </body>
 </html>

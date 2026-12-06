@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings as AndroidSettings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -122,6 +123,12 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
     var showLogs by remember { mutableStateOf(false) }
     var logLines by remember { mutableStateOf<List<String>>(emptyList()) }
     var logsNewestFirst by remember { mutableStateOf(true) }
+
+    // Системная кнопка «назад»: из настроек и журнала возвращаемся на главный
+    // экран, а не выходим из приложения.
+    BackHandler(enabled = showSettings || showLogs) {
+        if (showLogs) showLogs = false else showSettings = false
+    }
 
     fun reload() {
         artists = Store.loadArtists(context)
@@ -1600,6 +1607,115 @@ private fun SettingsScreen(
                     color = MaterialTheme.colorScheme.error
                 )
             }
+        }
+
+        item {
+            HorizontalDivider()
+            SectionTitle(stringResource(R.string.section_stats))
+
+            var users by remember { mutableIntStateOf(prefs.usersCount) }
+            var downloads by remember { mutableStateOf<Int?>(null) }
+            var syncing by remember { mutableStateOf(false) }
+            var statsEnabled by remember { mutableStateOf(prefs.statsEnabled) }
+
+            Text(
+                if (users > 0) stringResource(R.string.stats_users, users)
+                else stringResource(R.string.stats_users_unknown),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            downloads?.let { count ->
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    stringResource(R.string.stats_downloads, count),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                enabled = !syncing,
+                onClick = {
+                    syncing = true
+                    scope.launch {
+                        val freshUsers = withContext(Dispatchers.IO) { Stats.fetchUsers() }
+                        val freshDownloads = withContext(Dispatchers.IO) { Stats.fetchDownloads() }
+                        if (freshUsers != null) {
+                            users = freshUsers
+                            prefs.usersCount = freshUsers
+                            prefs.usersCountAt = System.currentTimeMillis()
+                        }
+                        downloads = freshDownloads
+                        syncing = false
+                        if (freshUsers == null && freshDownloads == null) {
+                            onStatus(context.getString(R.string.stats_fail))
+                        }
+                    }
+                }
+            ) {
+                Text(
+                    stringResource(
+                        if (syncing) R.string.stats_loading else R.string.stats_refresh
+                    ),
+                    fontSize = 12.sp
+                )
+            }
+
+            Spacer(Modifier.height(6.dp))
+            SourceRow(
+                title = stringResource(R.string.stats_switch),
+                subtitle = stringResource(R.string.stats_hint),
+                checked = statsEnabled,
+                onChange = { enabled ->
+                    statsEnabled = enabled
+                    prefs.statsEnabled = enabled
+                    if (enabled && !prefs.statsCounted) {
+                        scope.launch {
+                            withContext(Dispatchers.IO) { Stats.registerInstall(context) }
+                            val counted = Settings(context).usersCount
+                            if (counted > 0) users = counted
+                        }
+                    }
+                }
+            )
+        }
+
+        item {
+            HorizontalDivider()
+            SectionTitle(stringResource(R.string.section_links))
+            val uriHandler = LocalUriHandler.current
+            val isRu = context.resources.configuration.locales[0].language
+                .startsWith("ru", ignoreCase = true)
+            OutlinedButton(
+                onClick = {
+                    runCatching {
+                        uriHandler.openUri(
+                            "https://superomanello.github.io/ReleaseRadar/?lang=" +
+                                if (isRu) "ru" else "en"
+                        )
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.link_site), fontSize = 12.sp)
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = {
+                    runCatching {
+                        uriHandler.openUri("https://github.com/Superomanello/ReleaseRadar")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.link_github), fontSize = 12.sp)
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.links_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         item {

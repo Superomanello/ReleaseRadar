@@ -67,6 +67,23 @@ class Settings(context: Context) {
         get() = p.getBoolean("dynamic_color", false)
         set(v) = p.edit().putBoolean("dynamic_color", v).apply()
 
+    // Анонимный счётчик установок
+    var statsEnabled: Boolean
+        get() = p.getBoolean("stats_enabled", true)
+        set(v) = p.edit().putBoolean("stats_enabled", v).apply()
+
+    var statsCounted: Boolean
+        get() = p.getBoolean("stats_counted", false)
+        set(v) = p.edit().putBoolean("stats_counted", v).apply()
+
+    var usersCount: Int
+        get() = p.getInt("users_count", 0)
+        set(v) = p.edit().putInt("users_count", v).apply()
+
+    var usersCountAt: Long
+        get() = p.getLong("users_count_at", 0L)
+        set(v) = p.edit().putLong("users_count_at", v).apply()
+
     // Telegram (работает без сервера: приложение само зовёт Bot API)
     var telegramEnabled: Boolean
         get() = p.getBoolean("telegram_enabled", false)

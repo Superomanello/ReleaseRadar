@@ -32,6 +32,12 @@ Everything runs on the phone: no server, no always-on PC, no VPN.
 - **Themes**: system, light and dark (graphite with a teal accent); wallpaper
   colours (Material You) on Android 12+.
 - **Two languages**: English and Russian.
+- **Links**: the app website and the GitHub page open straight from Settings.
+- **Install counter**: Settings → Statistics shows how many people installed the
+  app. It is one anonymous empty request on first launch and can be switched
+  off.
+- **Back button**: pressing Back in Settings returns to the main screen instead
+  of closing the app.
 - **Event log**: checks, imports, errors, Telegram and updates are written to
   a text file; the log can be viewed in the app and saved as TXT
   (Settings → Data → “Event log”).

@@ -24,8 +24,8 @@ android {
         applicationId = "ru.releaseradar"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.1.8"
+        versionCode = 12
+        versionName = "1.2.0"
         buildConfigField("String", "GITHUB_REPO", "\"Superomanello/ReleaseRadar\"")
     }
 
