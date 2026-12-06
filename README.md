@@ -21,8 +21,16 @@ Everything runs on the phone: no server, no always-on PC, no VPN.
   WorkManager job. The schedule is restored after a reboot.
 - **No internet — the check moves an hour ahead** and retries automatically
   (up to 23 times) until the connection comes back.
+- **Search and filters**: find a release by title or artist, and narrow the
+  feed to albums, EPs or singles. The artist tab has a search field too.
+- **Your preferred service**: settings let you choose where a release card
+  opens — Auto, Yandex Music, iTunes or Deezer. The tag on the card shows the
+  service that will open. Yandex deep links open the app, not the browser.
+- **30-second previews**: tap the play button on a card to listen to an excerpt
+  without leaving the app (provided by iTunes or Deezer).
 - **Notifications** about new releases, failed checks and artists from the TXT
-  list that could not be found.
+  list that could not be found. The number of new releases is passed as the
+  notification badge, so launchers that support counts show it on the icon.
 - **Album artwork** right in the release list.
 - **Home-screen widget** with the latest releases and a refresh button.
 - **Serverless Telegram digest**: the app calls the Bot API itself. You only
@@ -156,6 +164,7 @@ app/src/main/java/ru/releaseradar/
   BootReceiver.kt          — restores the schedule after a reboot
   CheckWorker.kt           — WorkManager background check
   Notifier.kt              — channels and notifications
+  PreviewPlayer.kt         — 30-second preview playback
   Telegram.kt              — digest through the Bot API
   AppLog.kt                — the event log file
   Stats.kt                 — anonymous install counter and download stats

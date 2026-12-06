@@ -9,6 +9,16 @@
     <string name="tab_upcoming">Upcoming</string>
     <string name="tab_artists">Artists</string>
 
+    <string name="search_releases">Search by title or artist</string>
+    <string name="search_artists">Search artist</string>
+    <string name="filter_all">All</string>
+    <string name="filter_albums">Albums</string>
+    <string name="filter_singles">Singles</string>
+    <string name="empty_search">Nothing found. Change the query or filter.</string>
+    <string name="preview_play">Play preview</string>
+    <string name="preview_stop">Stop preview</string>
+    <string name="preview_none">No preview available for this release</string>
+
     <string name="status_summary">Artists: %1$d · releases: %2$d</string>
     <string name="status_new_week">New in the last 24 hours: %1$d</string>
     <string name="status_last_check">Last check: %1$s</string>
@@ -72,6 +82,11 @@
     <string name="source_musicbrainz">MusicBrainz</string>
     <string name="source_musicbrainz_desc">May be blocked by some providers</string>
     <string name="source_disabled">Enable at least one source</string>
+
+    <string name="section_opening">Opening releases</string>
+    <string name="preferred_source">Which service to open</string>
+    <string name="preferred_auto">Auto</string>
+    <string name="preferred_hint">If you pick a service, the card opens there — as long as the release exists in it. In “Auto” mode the source that found the release is used.</string>
 
     <string name="section_schedule">Schedule</string>
     <string name="check_time">Check time: %1$s</string>

@@ -71,6 +71,8 @@ object Store {
                     source = o.optString("source", ""),
                     url = o.optString("url", "").ifEmpty { null },
                     coverUrl = o.optString("coverUrl", "").ifEmpty { null },
+                    links = readLinks(o),
+                    previewUrl = o.optString("previewUrl", "").ifEmpty { null },
                     firstSeen = o.optLong("firstSeen", 0L),
                     notified = o.optBoolean("notified", false)
                 )
@@ -93,11 +95,34 @@ object Store {
                 put("source", r.source)
                 put("url", r.url ?: "")
                 put("coverUrl", r.coverUrl ?: "")
+                put("links", JSONObject().apply {
+                    r.links.forEach { (service, link) -> put(service, link) }
+                })
+                put("previewUrl", r.previewUrl ?: "")
                 put("firstSeen", r.firstSeen)
                 put("notified", r.notified)
             })
         }
         writeAtomic(releasesFile(c), arr.toString())
+    }
+
+    /**
+     * Старые записи хранили одну ссылку. Если карты ссылок нет,
+     * восстанавливаем её из источника и адреса.
+     */
+    private fun readLinks(o: JSONObject): Map<String, String> {
+        val stored = o.optJSONObject("links")
+        if (stored != null) {
+            val map = LinkedHashMap<String, String>()
+            stored.keys().forEach { service ->
+                val link = stored.optString(service, "")
+                if (link.isNotBlank()) map[service] = link
+            }
+            if (map.isNotEmpty()) return map
+        }
+        val link = o.optString("url", "")
+        val service = o.optString("source", "")
+        return if (link.isNotBlank() && service.isNotBlank()) mapOf(service to link) else emptyMap()
     }
 
     private fun JSONObject.optLongOrNull(name: String): Long? {

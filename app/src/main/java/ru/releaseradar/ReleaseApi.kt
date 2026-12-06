@@ -151,8 +151,12 @@ object ReleaseApi {
                 val existing = merged[release.key]
                 if (existing == null) {
                     merged[release.key] = release
-                } else if (existing.coverUrl == null && release.coverUrl != null) {
-                    merged[release.key] = existing.copy(coverUrl = release.coverUrl)
+                } else {
+                    merged[release.key] = existing.copy(
+                        coverUrl = existing.coverUrl ?: release.coverUrl,
+                        previewUrl = existing.previewUrl ?: release.previewUrl,
+                        links = existing.links + release.links.filterKeys { it !in existing.links }
+                    )
                 }
             }
 
@@ -212,6 +216,7 @@ object ReleaseApi {
             val date = normalizeDate(o.optString("releaseDate", ""))
             val tracks = o.optInt("trackCount", 0)
             val type = typeFromTracks(tracks)
+            val link = o.optString("collectionViewUrl", "").ifEmpty { null }
 
             out.add(
                 Release(
@@ -221,8 +226,9 @@ object ReleaseApi {
                     date = date,
                     type = type,
                     source = "itunes",
-                    url = o.optString("collectionViewUrl", "").ifEmpty { null },
-                    coverUrl = itunesArtwork(o.optString("artworkUrl100", ""))
+                    url = link,
+                    coverUrl = itunesArtwork(o.optString("artworkUrl100", "")),
+                    links = link?.let { mapOf("itunes" to it) } ?: emptyMap()
                 )
             )
         }
@@ -272,6 +278,7 @@ object ReleaseApi {
                 val date = normalizeDate(o.optString("releaseDate", ""))
                 val tracks = o.optInt("trackCount", 0)
                 val albumId = o.optLong("id", 0L)
+                val link = if (albumId > 0L) "https://music.yandex.ru/album/$albumId" else null
 
                 out.add(
                     Release(
@@ -281,8 +288,9 @@ object ReleaseApi {
                         date = date,
                         type = typeFromTracks(tracks),
                         source = "yandex",
-                        url = if (albumId > 0L) "https://music.yandex.ru/album/$albumId" else null,
-                        coverUrl = yandexCover(o.optString("coverUri", ""))
+                        url = link,
+                        coverUrl = yandexCover(o.optString("coverUri", "")),
+                        links = link?.let { mapOf("yandex" to it) } ?: emptyMap()
                     )
                 )
             }
@@ -336,6 +344,7 @@ object ReleaseApi {
                     "ep" -> "EP"
                     else -> "album"
                 }
+                val link = o.optString("link", "").ifEmpty { null }
 
                 out.add(
                     Release(
@@ -345,8 +354,9 @@ object ReleaseApi {
                         date = date,
                         type = type,
                         source = "deezer",
-                        url = o.optString("link", "").ifEmpty { null },
-                        coverUrl = o.optString("cover_big", "").ifEmpty { null }
+                        url = link,
+                        coverUrl = o.optString("cover_big", "").ifEmpty { null },
+                        links = link?.let { mapOf("deezer" to it) } ?: emptyMap()
                     )
                 )
             }
@@ -419,7 +429,10 @@ object ReleaseApi {
                         url = if (id.isNotEmpty()) "https://musicbrainz.org/release-group/$id" else null,
                         coverUrl = if (id.isNotEmpty()) {
                             "https://coverartarchive.org/release-group/$id/front-500"
-                        } else null
+                        } else null,
+                        links = if (id.isNotEmpty()) {
+                            mapOf("musicbrainz" to "https://musicbrainz.org/release-group/$id")
+                        } else emptyMap()
                     )
                 )
             }
@@ -432,6 +445,35 @@ object ReleaseApi {
     }
 
     // ------------------------------------------------------------------ общее
+
+    /** 30-секундное превью из iTunes по ссылке на альбом. */
+    suspend fun itunesPreview(albumUrl: String): String? = withContext(Dispatchers.IO) {
+        val albumId = Regex("/(\\d+)(?:\\?|$)").find(albumUrl)
+            ?.groupValues?.getOrNull(1) ?: return@withContext null
+        val json = getJson(
+            "https://itunes.apple.com/lookup?id=$albumId&entity=song&limit=1&country=US",
+            minGapMs = 300L
+        ) ?: return@withContext null
+        val arr = json.optJSONArray("results") ?: return@withContext null
+        for (i in 0 until arr.length()) {
+            val preview = arr.optJSONObject(i)?.optString("previewUrl", "").orEmpty()
+            if (preview.isNotBlank()) return@withContext preview
+        }
+        null
+    }
+
+    /** 30-секундное превью из Deezer по ссылке на альбом. */
+    suspend fun deezerPreview(albumUrl: String): String? = withContext(Dispatchers.IO) {
+        val albumId = Regex("/album/(\\d+)").find(albumUrl)
+            ?.groupValues?.getOrNull(1) ?: return@withContext null
+        val json = getJson("https://api.deezer.com/album/$albumId", minGapMs = 400L)
+            ?: return@withContext null
+        json.optJSONObject("tracks")
+            ?.optJSONArray("data")
+            ?.optJSONObject(0)
+            ?.optString("preview", "")
+            ?.ifBlank { null }
+    }
 
     private fun typeFromTracks(tracks: Int): String = when {
         tracks in 1..3 -> "single"

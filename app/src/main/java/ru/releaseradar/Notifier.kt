@@ -34,6 +34,7 @@ object Notifier {
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
                 description = context.getString(R.string.notification_channel_releases_desc)
+                setShowBadge(true)
             }
         )
 
@@ -73,7 +74,7 @@ object Notifier {
             context.getString(R.string.notification_new_many, releases.size)
         }
 
-        post(context, CHANNEL_RELEASES, ID_RELEASES, title, lines)
+        post(context, CHANNEL_RELEASES, ID_RELEASES, title, lines, badgeCount = releases.size)
     }
 
     fun notifyCheckFailed(
@@ -166,7 +167,8 @@ object Notifier {
         id: Int,
         title: String,
         lines: List<String>,
-        text: String = lines.firstOrNull() ?: ""
+        text: String = lines.firstOrNull() ?: "",
+        badgeCount: Int = 0
     ) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -189,6 +191,8 @@ object Notifier {
             .setAutoCancel(true)
             .setContentIntent(pending)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setNumber(badgeCount)
+            .setBadgeIconType(NotificationCompat.BADGE_ICON_SMALL)
 
         NotificationManagerCompat.from(context).notify(id, builder.build())
     }

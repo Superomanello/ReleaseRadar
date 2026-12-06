@@ -43,6 +43,10 @@ object Backup {
                 put("source", r.source)
                 put("url", r.url ?: "")
                 put("coverUrl", r.coverUrl ?: "")
+                put("links", JSONObject().apply {
+                    r.links.forEach { (service, link) -> put(service, link) }
+                })
+                put("previewUrl", r.previewUrl ?: "")
                 put("firstSeen", r.firstSeen)
                 put("notified", r.notified)
             })
@@ -91,6 +95,8 @@ object Backup {
                     source = o.optString("source", ""),
                     url = o.optString("url", "").ifEmpty { null },
                     coverUrl = o.optString("coverUrl", "").ifEmpty { null },
+                    links = linksOf(o),
+                    previewUrl = o.optString("previewUrl", "").ifEmpty { null },
                     firstSeen = o.optLong("firstSeen", System.currentTimeMillis()),
                     notified = o.optBoolean("notified", true)
                 )
@@ -99,6 +105,21 @@ object Backup {
 
         Parsed(artists, releases)
     }.getOrNull()
+
+    private fun linksOf(o: JSONObject): Map<String, String> {
+        val stored = o.optJSONObject("links")
+        if (stored != null) {
+            val map = LinkedHashMap<String, String>()
+            stored.keys().forEach { service ->
+                val link = stored.optString(service, "")
+                if (link.isNotBlank()) map[service] = link
+            }
+            if (map.isNotEmpty()) return map
+        }
+        val link = o.optString("url", "")
+        val service = o.optString("source", "")
+        return if (link.isNotBlank() && service.isNotBlank()) mapOf(service to link) else emptyMap()
+    }
 
     /** Добавляет данные из бэкапа к текущим. Возвращает (новых артистов, новых релизов). */
     fun restore(context: Context, parsed: Parsed): Pair<Int, Int> {

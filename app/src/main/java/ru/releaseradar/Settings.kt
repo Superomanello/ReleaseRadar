@@ -30,6 +30,11 @@ class Settings(context: Context) {
         if (!sources().any) useYandex = true
     }
 
+    /** В каком сервисе открывать карточку релиза: auto / yandex / itunes / deezer. */
+    var preferredSource: String
+        get() = p.getString("preferred_source", "auto") ?: "auto"
+        set(v) = p.edit().putString("preferred_source", v).apply()
+
     // Окно новинок
     var windowDays: Int
         get() = p.getInt("window_days", 45)

@@ -9,6 +9,16 @@
     <string name="tab_upcoming">Ожидают выхода</string>
     <string name="tab_artists">Артисты</string>
 
+    <string name="search_releases">Поиск по названию или артисту</string>
+    <string name="search_artists">Поиск артиста</string>
+    <string name="filter_all">Все</string>
+    <string name="filter_albums">Альбомы</string>
+    <string name="filter_singles">Синглы</string>
+    <string name="empty_search">Ничего не найдено. Измените запрос или фильтр.</string>
+    <string name="preview_play">Слушать превью</string>
+    <string name="preview_stop">Остановить превью</string>
+    <string name="preview_none">Для этого релиза превью нет</string>
+
     <string name="status_summary">Артистов: %1$d · релизов: %2$d</string>
     <string name="status_new_week">Новых за сутки: %1$d</string>
     <string name="status_last_check">Последняя проверка: %1$s</string>
@@ -72,6 +82,11 @@
     <string name="source_musicbrainz">MusicBrainz</string>
     <string name="source_musicbrainz_desc">Может быть недоступен у некоторых провайдеров</string>
     <string name="source_disabled">Включите хотя бы один источник</string>
+
+    <string name="section_opening">Открытие релизов</string>
+    <string name="preferred_source">В каком сервисе открывать карточку</string>
+    <string name="preferred_auto">Авто</string>
+    <string name="preferred_hint">Если выбрать сервис, карточка откроется в нём — при условии, что релиз там есть. В режиме «Авто» открывается источник, который нашёл релиз.</string>
 
     <string name="section_schedule">Расписание</string>
     <string name="check_time">Время проверки: %1$s</string>

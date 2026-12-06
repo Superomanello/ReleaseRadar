@@ -29,9 +29,27 @@ data class Release(
     val source: String,     // itunes / yandex / deezer / musicbrainz
     val url: String?,
     val coverUrl: String? = null,
+    /** Ссылки на этот же релиз в разных сервисах: источник → адрес. */
+    val links: Map<String, String> = emptyMap(),
+    /** 30-секундное превью (m4a/mp3), если сервис его отдаёт. */
+    val previewUrl: String? = null,
     val firstSeen: Long = System.currentTimeMillis(),
     val notified: Boolean = false
 )
+
+/** Адрес, который откроется по нажатию на карточку. */
+fun Release.bestUrl(preferred: String): String? {
+    if (preferred != "auto") links[preferred]?.let { return it }
+    links[source]?.let { return it }
+    return links.values.firstOrNull() ?: url
+}
+
+/** В каком сервисе откроется карточка — чтобы показать плашку. */
+fun Release.bestSource(preferred: String): String = when {
+    preferred != "auto" && links.containsKey(preferred) -> preferred
+    links.containsKey(source) -> source
+    else -> links.keys.firstOrNull() ?: source
+}
 
 /**
  * Один и тот же релиз приходит с разных платформ с разными приписками:
@@ -79,7 +97,7 @@ object ReleaseIdentity {
 
 /**
  * Склеивает дубли одного релиза, пришедшие с разных платформ.
- * Из пары берём обложку и ссылку, если у первой их не было.
+ * Обложку, превью и ссылки берём с любой платформы, где они есть.
  */
 fun dedupeReleases(list: List<Release>): List<Release> {
     val merged = LinkedHashMap<String, Release>()
@@ -91,7 +109,10 @@ fun dedupeReleases(list: List<Release>): List<Release> {
         } else {
             old.copy(
                 coverUrl = old.coverUrl ?: release.coverUrl,
+                previewUrl = old.previewUrl ?: release.previewUrl,
                 url = old.url ?: release.url,
+                links = if (release.links.isEmpty()) old.links
+                else old.links + release.links.filterKeys { it !in old.links },
                 firstSeen = when {
                     old.firstSeen == 0L -> release.firstSeen
                     release.firstSeen == 0L -> old.firstSeen

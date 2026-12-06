@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings as AndroidSettings
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,8 +33,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -58,6 +62,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -123,11 +128,19 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
     var showLogs by remember { mutableStateOf(false) }
     var logLines by remember { mutableStateOf<List<String>>(emptyList()) }
     var logsNewestFirst by remember { mutableStateOf(true) }
+    var search by remember { mutableStateOf("") }
+    var typeFilter by remember { mutableStateOf("all") }
+    var preferredSource by remember { mutableStateOf(prefs.preferredSource) }
 
     // Системная кнопка «назад»: из настроек и журнала возвращаемся на главный
     // экран, а не выходим из приложения.
     BackHandler(enabled = showSettings || showLogs) {
-        if (showLogs) showLogs = false else showSettings = false
+        if (showLogs) {
+            showLogs = false
+        } else {
+            showSettings = false
+            preferredSource = prefs.preferredSource
+        }
     }
 
     fun reload() {
@@ -483,7 +496,10 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                 },
                 navigationIcon = {
                     if (showSettings) {
-                        IconButton(onClick = { showSettings = false }) {
+                        IconButton(onClick = {
+                            showSettings = false
+                            preferredSource = prefs.preferredSource
+                        }) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(R.string.settings_back)
@@ -502,7 +518,10 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                                 contentDescription = stringResource(R.string.action_check_now)
                             )
                         }
-                        IconButton(onClick = { showSettings = true }) {
+                        IconButton(onClick = {
+                            PreviewPlayer.stop()
+                            showSettings = true
+                        }) {
                             Icon(
                                 Icons.Default.Settings,
                                 contentDescription = stringResource(R.string.action_settings)
@@ -519,7 +538,10 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                     .padding(padding)
                     .fillMaxSize(),
                 prefs = prefs,
-                onBack = { showSettings = false },
+                onBack = {
+                    showSettings = false
+                    preferredSource = prefs.preferredSource
+                },
                 onThemeChange = onThemeChange,
                 onCheckNow = { startCheck() },
                 updateInfo = updateInfo,
@@ -553,23 +575,43 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                 val todayText = today.toString()
                 val yesterdayText = today.minusDays(1).toString()
 
+                val query = search.trim().lowercase()
+
+                fun matchesQuery(release: Release): Boolean =
+                    query.isEmpty() ||
+                        release.title.lowercase().contains(query) ||
+                        release.artist.lowercase().contains(query)
+
+                fun matchesType(release: Release): Boolean = when (typeFilter) {
+                    "album" -> release.type.equals("album", ignoreCase = true)
+                    "ep" -> release.type.equals("EP", ignoreCase = true)
+                    "single" -> release.type.equals("single", ignoreCase = true)
+                    else -> true
+                }
+
                 // Лента «Релизы» — только вышедшее за последние сутки.
-                val recentReleases = releases
+                val recentAll = releases
                     .filter { it.date != null && it.date in yesterdayText..todayText }
                     .sortedByDescending { it.date }
 
                 // Всё, что выйдет в ближайшие 30 дней, — отдельно.
-                val upcomingReleases = releases
+                val upcomingAll = releases
                     .filter { it.date != null && it.date > todayText }
                     .sortedBy { it.date }
 
+                val recentReleases = recentAll.filter { matchesType(it) && matchesQuery(it) }
+                val upcomingReleases = upcomingAll.filter { matchesType(it) && matchesQuery(it) }
+
+                val visibleArtists = if (query.isEmpty()) artists
+                else artists.filter { it.name.lowercase().contains(query) }
+
                 // «Новых за сутки» — ровно то, что сейчас в ленте, а не вся
                 // накопленная база с недавним firstSeen.
-                val newCount = recentReleases.size
+                val newCount = recentAll.size
 
                 StatusCard(
                     artistCount = artists.size,
-                    releaseCount = recentReleases.size + upcomingReleases.size,
+                    releaseCount = recentAll.size + upcomingAll.size,
                     newCount = newCount,
                     lastCheck = lastCheck,
                     status = status,
@@ -633,13 +675,70 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
 
                 Spacer(Modifier.height(8.dp))
 
+                OutlinedTextField(
+                    value = search,
+                    onValueChange = { search = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp),
+                    placeholder = {
+                        Text(
+                            stringResource(
+                                if (tab == 2) R.string.search_artists
+                                else R.string.search_releases
+                            ),
+                            fontSize = 13.sp
+                        )
+                    },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (search.isNotEmpty()) {
+                            IconButton(onClick = { search = "" }) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.cancel)
+                                )
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                if (tab != 2) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            "all" to R.string.filter_all,
+                            "album" to R.string.filter_albums,
+                            "ep" to R.string.type_ep,
+                            "single" to R.string.filter_singles
+                        ).forEach { (value, label) ->
+                            FilterChip(
+                                selected = typeFilter == value,
+                                onClick = { typeFilter = value },
+                                label = { Text(stringResource(label), fontSize = 12.sp) }
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(4.dp))
+
                 TabRow(selectedTabIndex = tab) {
                     Tab(
                         selected = tab == 0,
-                        onClick = { tab = 0 },
+                        onClick = {
+                            PreviewPlayer.stop()
+                            tab = 0
+                        },
                         text = {
                             Text(
-                                "${stringResource(R.string.tab_releases)} (${recentReleases.size})",
+                                "${stringResource(R.string.tab_releases)} (${recentAll.size})",
                                 fontSize = 12.sp,
                                 maxLines = 1
                             )
@@ -647,10 +746,13 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                     )
                     Tab(
                         selected = tab == 1,
-                        onClick = { tab = 1 },
+                        onClick = {
+                            PreviewPlayer.stop()
+                            tab = 1
+                        },
                         text = {
                             Text(
-                                "${stringResource(R.string.tab_upcoming)} (${upcomingReleases.size})",
+                                "${stringResource(R.string.tab_upcoming)} (${upcomingAll.size})",
                                 fontSize = 11.sp,
                                 maxLines = 1
                             )
@@ -658,7 +760,10 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                     )
                     Tab(
                         selected = tab == 2,
-                        onClick = { tab = 2 },
+                        onClick = {
+                            PreviewPlayer.stop()
+                            tab = 2
+                        },
                         text = {
                             Text(
                                 "${stringResource(R.string.tab_artists)} (${artists.size})",
@@ -673,18 +778,32 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                     0 -> ReleasesList(
                         recentReleases,
                         stringResource(
-                            if (artists.isEmpty()) R.string.empty_releases_no_artists
-                            else R.string.empty_releases
-                        )
+                            when {
+                                artists.isEmpty() -> R.string.empty_releases_no_artists
+                                recentAll.isNotEmpty() -> R.string.empty_search
+                                else -> R.string.empty_releases
+                            }
+                        ),
+                        preferredSource
                     )
                     1 -> ReleasesList(
                         upcomingReleases,
                         stringResource(
-                            if (artists.isEmpty()) R.string.empty_releases_no_artists
-                            else R.string.empty_upcoming
-                        )
+                            when {
+                                artists.isEmpty() -> R.string.empty_releases_no_artists
+                                upcomingAll.isNotEmpty() -> R.string.empty_search
+                                else -> R.string.empty_upcoming
+                            }
+                        ),
+                        preferredSource
                     )
-                    else -> ArtistsList(artists) { artist -> pendingDelete = artist }
+                    else -> ArtistsList(
+                        visibleArtists,
+                        stringResource(
+                            if (artists.isNotEmpty()) R.string.empty_search
+                            else R.string.empty_artists
+                        )
+                    ) { artist -> pendingDelete = artist }
                 }
             }
         }
@@ -1047,11 +1166,18 @@ private fun UpdateBanner(
 }
 
 @Composable
-private fun ReleasesList(releases: List<Release>, emptyText: String) {
+private fun ReleasesList(
+    releases: List<Release>,
+    emptyText: String,
+    preferredSource: String
+) {
     if (releases.isEmpty()) {
         EmptyState(emptyText)
         return
     }
+
+    // Уходим с экрана — выключаем превью, чтобы звук не остался играть.
+    DisposableEffect(Unit) { onDispose { PreviewPlayer.stop() } }
 
     val now = System.currentTimeMillis()
     LazyColumn(
@@ -1060,17 +1186,31 @@ private fun ReleasesList(releases: List<Release>, emptyText: String) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(releases) { release ->
-            ReleaseCard(release, release.firstSeen > now - DAY_MS)
+            ReleaseCard(release, release.firstSeen > now - DAY_MS, preferredSource)
         }
     }
 }
 
 @Composable
-private fun ReleaseCard(release: Release, isNew: Boolean) {
+private fun ReleaseCard(release: Release, isNew: Boolean, preferredSource: String) {
+    val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    val url = release.url
+    val scope = rememberCoroutineScope()
+    val url = release.bestUrl(preferredSource)
+    val openSource = release.bestSource(preferredSource)
+    var previewState by remember(release.key) { mutableIntStateOf(0) }
+
+    // Превью умеют отдавать iTunes и Deezer; у Яндекса его нет.
+    val previewCapable = release.previewUrl != null ||
+        release.links.containsKey("itunes") ||
+        release.links.containsKey("deezer")
+
     val clickModifier = if (url != null) {
-        Modifier.clickable { runCatching { uriHandler.openUri(url) } }
+        Modifier.clickable {
+            PreviewPlayer.stop()
+            previewState = 0
+            runCatching { uriHandler.openUri(url) }
+        }
     } else {
         Modifier
     }
@@ -1080,7 +1220,10 @@ private fun ReleaseCard(release: Release, isNew: Boolean) {
             .fillMaxWidth()
             .then(clickModifier)
     ) {
-        Row(Modifier.padding(10.dp)) {
+        Row(
+            Modifier.padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             CoverArt(release.coverUrl)
 
             Spacer(Modifier.width(10.dp))
@@ -1107,8 +1250,54 @@ private fun ReleaseCard(release: Release, isNew: Boolean) {
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Tag(typeLabel(release.type))
-                    Tag(sourceLabel(release.source))
+                    Tag(sourceLabel(openSource))
                     release.date?.let { Tag(it) }
+                }
+            }
+
+            if (previewCapable) {
+                Spacer(Modifier.width(4.dp))
+                IconButton(
+                    onClick = {
+                        if (previewState != 0) {
+                            PreviewPlayer.stop()
+                            previewState = 0
+                        } else {
+                            previewState = 1
+                            scope.launch {
+                                val preview = withContext(Dispatchers.IO) {
+                                    runCatching { Previews.resolve(release) }.getOrNull()
+                                }
+                                if (preview.isNullOrBlank()) {
+                                    previewState = 0
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.preview_none),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    PreviewPlayer.play(preview) { previewState = 0 }
+                                    previewState = 2
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    if (previewState == 1) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Icon(
+                            if (previewState == 2) Icons.Default.Close
+                            else Icons.Default.PlayArrow,
+                            contentDescription = stringResource(
+                                if (previewState == 2) R.string.preview_stop
+                                else R.string.preview_play
+                            )
+                        )
+                    }
                 }
             }
         }
@@ -1135,9 +1324,13 @@ private fun CoverArt(url: String?) {
 }
 
 @Composable
-private fun ArtistsList(artists: List<Artist>, onDelete: (Artist) -> Unit) {
+private fun ArtistsList(
+    artists: List<Artist>,
+    emptyText: String,
+    onDelete: (Artist) -> Unit
+) {
     if (artists.isEmpty()) {
-        EmptyState(stringResource(R.string.empty_artists))
+        EmptyState(emptyText)
         return
     }
 
@@ -1246,6 +1439,7 @@ private fun SettingsScreen(
     var telegramEnabled by remember { mutableStateOf(prefs.telegramEnabled) }
     var telegramToken by remember { mutableStateOf(prefs.telegramToken) }
     var telegramChat by remember { mutableStateOf(prefs.telegramChatId) }
+    var preferredSource by remember { mutableStateOf(prefs.preferredSource) }
 
     fun applyTheme(mode: String, dynamic: Boolean) {
         themeMode = mode
@@ -1335,6 +1529,39 @@ private fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall
                 )
             }
+        }
+
+        item {
+            HorizontalDivider()
+            SectionTitle(stringResource(R.string.section_opening))
+            Text(
+                stringResource(R.string.preferred_source),
+                fontWeight = FontWeight.Medium
+            )
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "auto" to stringResource(R.string.preferred_auto),
+                    "yandex" to stringResource(R.string.source_label_yandex),
+                    "itunes" to stringResource(R.string.source_label_itunes),
+                    "deezer" to stringResource(R.string.source_label_deezer)
+                ).forEach { (value, label) ->
+                    FilterChip(
+                        selected = preferredSource == value,
+                        onClick = {
+                            preferredSource = value
+                            prefs.preferredSource = value
+                        },
+                        label = { Text(label, fontSize = 12.sp) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.preferred_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         item {
