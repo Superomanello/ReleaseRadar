@@ -33,9 +33,9 @@ Everything runs on the phone: no server, no always-on PC, no VPN.
   colours (Material You) on Android 12+.
 - **Two languages**: English and Russian.
 - **Links**: the app website and the GitHub page open straight from Settings.
-- **Install counter**: Settings → Statistics shows how many people installed the
-  app. It is one anonymous empty request on first launch and can be switched
-  off.
+- **Anonymous install counter**: Settings → Statistics shows how many people
+  installed the app. It is one anonymous empty request on first launch and can
+  be switched off.
 - **Back button**: pressing Back in Settings returns to the main screen instead
   of closing the app.
 - **Event log**: checks, imports, errors, Telegram and updates are written to
@@ -158,6 +158,7 @@ app/src/main/java/ru/releaseradar/
   Notifier.kt              — channels and notifications
   Telegram.kt              — digest through the Bot API
   AppLog.kt                — the event log file
+  Stats.kt                 — anonymous install counter and download stats
   Backup.kt                — JSON export and restore
   UpdateChecker.kt         — GitHub Releases lookup
   UpdateInstaller.kt       — downloads and installs the APK
