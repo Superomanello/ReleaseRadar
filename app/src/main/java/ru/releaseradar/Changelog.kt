@@ -21,6 +21,18 @@ object Changelog {
 
     val entries: List<Entry> = listOf(
         Entry(
+            version = "1.5.2",
+            code = 17,
+            ru = listOf(
+                "На главном экране под временем последней проверки появилось время и дата следующей.",
+                "Время учитывает настройку: если поменять час проверки, строка пересчитается."
+            ),
+            en = listOf(
+                "The main screen now shows the date and time of the next check under the last check.",
+                "The time follows Settings: change the check hour and the line updates."
+            )
+        ),
+        Entry(
             version = "1.5.1",
             code = 16,
             ru = listOf(

@@ -20,7 +20,8 @@ Everything runs on the phone: no server, no always-on PC, no account.
   once, even when titles differ by suffixes like “- Single” or
   “(Deluxe Edition)”.
 - **Fixed check time**: an `AlarmManager` exact alarm plus a backup
-  WorkManager job. The schedule is restored after a reboot.
+  WorkManager job. The schedule is restored after a reboot, and the main screen
+  shows when the next check is due.
 - **No internet — the check moves an hour ahead** and retries automatically
   (up to 23 times) until the connection comes back.
 - **Search and filters**: find a release by title or artist, and narrow the

@@ -636,6 +636,7 @@ fun App(onThemeChange: (String, Boolean) -> Unit, startInSettings: Boolean = fal
                     releaseCount = recentAll.size + upcomingAll.size,
                     newCount = newCount,
                     lastCheck = lastCheck,
+                    nextCheck = Scheduler.nextPlannedCheck(context),
                     status = status,
                     busy = busy
                 )
@@ -1104,6 +1105,7 @@ private fun StatusCard(
     releaseCount: Int,
     newCount: Int,
     lastCheck: Long,
+    nextCheck: Long,
     status: String,
     busy: Boolean
 ) {
@@ -1125,6 +1127,11 @@ private fun StatusCard(
             Text(
                 if (lastCheck > 0) stringResource(R.string.status_last_check, formatTime(lastCheck))
                 else stringResource(R.string.status_never_checked),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                stringResource(R.string.status_next_check, formatTime(nextCheck)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

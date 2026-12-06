@@ -32,14 +32,7 @@ object Scheduler {
     /** Ставит будильник на ближайшее заданное время и страховочную периодическую задачу. */
     fun scheduleNext(context: Context) {
         val prefs = Settings(context)
-        val now = LocalDateTime.now()
-        var next = now
-            .withHour(prefs.checkHour)
-            .withMinute(prefs.checkMinute)
-            .withSecond(0)
-            .withNano(0)
-        if (!next.isAfter(now)) next = next.plusDays(1)
-
+        val next = nextPlanned(prefs)
         val triggerAt = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         val pending = PendingIntent.getBroadcast(
@@ -74,6 +67,27 @@ object Scheduler {
             ExistingPeriodicWorkPolicy.KEEP,
             periodic
         )
+    }
+
+    /**
+     * Ближайшее плановое время проверки — то же, что ставит будильник.
+     * Нужно главному экрану, чтобы показать дату и время следующей проверки.
+     */
+    fun nextPlannedCheck(context: Context): Long =
+        nextPlanned(Settings(context))
+            .atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()
+
+    private fun nextPlanned(prefs: Settings): LocalDateTime {
+        val now = LocalDateTime.now()
+        var next = now
+            .withHour(prefs.checkHour)
+            .withMinute(prefs.checkMinute)
+            .withSecond(0)
+            .withNano(0)
+        if (!next.isAfter(now)) next = next.plusDays(1)
+        return next
     }
 
     /**
