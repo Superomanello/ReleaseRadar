@@ -1,4 +1,4 @@
 Metallica
 Кино
 Земфира
-# строки с решёткой игнорируются
+# lines starting with # are ignored

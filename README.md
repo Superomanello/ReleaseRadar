@@ -1,112 +1,113 @@
-# Радар релизов
+# Release Radar
 
-Android-приложение, которое каждый день в заданное время проверяет новые
-альбомы, EP и синглы любимых артистов и присылает уведомление. Список
-артистов загружается TXT-файлом — по одному имени на строку.
+An Android app that checks your favourite artists for new albums, EPs and
+singles every day at a time you choose and sends a notification. The artist
+list is imported from a plain TXT file — one name per line.
 
-Работает полностью на телефоне: ни сервера, ни постоянно включённого ПК,
-ни VPN не нужно.
+Everything runs on the phone: no server, no always-on PC, no VPN.
 
-## Возможности
+## Features
 
-- **Три источника**: iTunes, Яндекс Музыка (публичный API без токена),
-  Deezer; дополнительно MusicBrainz. Источники объединяются, дубли
-  отсекаются по артисту, названию и году.
-- **Лента за сутки**: «Релизы» — только вышедшее за последние 24 часа,
-  «Ожидают выхода» — всё будущее, отдельной вкладкой. Сортировка по дате.
-- **Склейка дублей**: один и тот же релиз с разных платформ показывается
-  один раз, даже если названия отличаются приписками «- Single» или
-  «(Deluxe Edition)».
-- **Фиксированное время проверки**: будильник `AlarmManager` + страховочная
-  задача WorkManager. После перезагрузки расписание восстанавливается.
-- **Если сети нет — проверка переносится на час вперёд** и повторяется
-  автоматически (до 23 раз), пока интернет не появится.
-- **Уведомления**: о новых релизах, о неудачных проверках и о том, что
-  артистов из TXT не удалось найти.
-- **Обложки** альбомов прямо в списке релизов.
-- **Виджет** на рабочем столе с последними релизами и кнопкой обновления.
-- **Telegram-дайджест без сервера**: приложение само вызывает Bot API.
-  Нужны только токен бота и chat_id — их можно получить прямо в настройках.
-- **Экспорт и бэкап**: список артистов в TXT, полная копия в JSON,
-  восстановление с объединением данных.
-- **Темы**: системная, светлая, тёмная (графит с бирюзовым акцентом);
-  цвета обоев (Material You) на Android 12+.
-- **Два языка**: русский и английский.
-- **Журнал событий**: проверки, импорт, ошибки, Telegram и обновления пишутся
-  в текстовый файл; журнал можно посмотреть и сохранить в TXT
-  (Настройки → Данные → «Журнал событий»).
-- **Автообновление**: приложение проверяет GitHub Releases, показывает баннер
-  «Доступно обновление» и ставит новую версию прямо из приложения
-  (с запросом разрешения на установку).
+- **Three sources**: iTunes, Yandex Music (public API, no token) and Deezer;
+  MusicBrainz as an optional extra. Sources are merged and duplicates are
+  dropped by artist, title and year.
+- **Last 24 hours**: the “Releases” tab shows only what came out in the past
+  day, while everything still to come lives in a separate “Upcoming” tab.
+  Both are sorted by release date.
+- **Duplicate merging**: the same release from different platforms is shown
+  once, even when titles differ by suffixes like “- Single” or
+  “(Deluxe Edition)”.
+- **Fixed check time**: an `AlarmManager` exact alarm plus a backup
+  WorkManager job. The schedule is restored after a reboot.
+- **No internet — the check moves an hour ahead** and retries automatically
+  (up to 23 times) until the connection comes back.
+- **Notifications** about new releases, failed checks and artists from the TXT
+  list that could not be found.
+- **Album artwork** right in the release list.
+- **Home-screen widget** with the latest releases and a refresh button.
+- **Serverless Telegram digest**: the app calls the Bot API itself. You only
+  need a bot token and a chat_id, both obtainable from the settings screen.
+- **Export and backup**: the artist list as TXT, a full JSON copy, and a
+  restore that merges data.
+- **Themes**: system, light and dark (graphite with a teal accent); wallpaper
+  colours (Material You) on Android 12+.
+- **Two languages**: English and Russian.
+- **Event log**: checks, imports, errors, Telegram and updates are written to
+  a text file; the log can be viewed in the app and saved as TXT
+  (Settings → Data → “Event log”).
+- **Self-update**: the app checks GitHub Releases, shows an “Update available”
+  banner and installs the new version right from the app (asking for the
+  install permission when needed).
 
-## Готовый APK
+## Ready-to-install APK
 
-Последняя версия — на странице
-[Releases](https://github.com/Superomanello/ReleaseRadar/releases/latest).
-APK подписан постоянным release-ключом, поэтому обновления ставятся поверх
-старой версии.
+The latest build is on the
+[Releases](https://github.com/Superomanello/ReleaseRadar/releases/latest) page.
+The APK is signed with a permanent release key, so updates install over the
+previous version.
 
-Требуется Android 8.0 и новее (`minSdk 26`).
+Requires Android 8.0 or newer (`minSdk 26`).
 
-## Источники данных
+## Data sources
 
-| Источник | Статус | Комментарий |
+| Source | Status | Notes |
 |---|---|---|
-| **iTunes Search API** | включён | Без ключа, стабильно работает из РФ |
-| **Яндекс Музыка** | включён | Публичный API `api.music.yandex.net`, без токена, лучший каталог для РФ |
-| **Deezer** | опция | Каталог по российскому IP может быть неполным |
-| **MusicBrainz** | опция | У некоторых провайдеров блокируется; включайте, если открывается |
+| **iTunes Search API** | on | No key needed, works reliably from Russia |
+| **Yandex Music** | on | Public `api.music.yandex.net` API, no token, best catalogue for Russia |
+| **Deezer** | optional | The catalogue can be incomplete from a Russian IP |
+| **MusicBrainz** | optional | Blocked by some providers; enable it if it loads for you |
 
-## Формат TXT
+## TXT format
 
-Одна строка — один артист. Пустые строки и строки, начинающиеся с `#`,
-игнорируются. Кодировка — UTF-8 или Windows-1251.
+One artist per line. Empty lines and lines starting with `#` are ignored.
+Encoding: UTF-8 or Windows-1251.
 
 ```
 Metallica
-Кино
-Земфира
-# это комментарий
+Kino
+Zemfira
+# this is a comment
 ```
 
-Пример: `artists_example.txt`.
+See `artists_example.txt` for a sample file.
 
-## Как пользоваться
+## How to use
 
-1. Установить APK, разрешить уведомления.
-2. Нажать **«Импорт TXT»** и выбрать файл — приложение найдёт каждого артиста
-   в каталоге и сохранит его ID.
-3. В настройках выбрать время ежедневной проверки и, при желании,
-   разрешить точные будильники.
-4. Нажать **«Проверить»**, чтобы сразу получить свежие релизы.
-5. Дальше проверка идёт сама каждый день в выбранное время.
+1. Install the APK and allow notifications.
+2. Tap **“Import TXT”** and pick a file — the app looks up every artist in the
+   catalogue and stores its ID.
+3. In settings, choose the daily check time and, if you like, allow exact
+   alarms.
+4. Tap **“Check”** to fetch fresh releases immediately.
+5. After that the check runs on its own every day at the chosen time.
 
-В настройках также включаются источники, окно новинок (30/45/60/90 дней),
-тема, Telegram-дайджест, экспорт/бэкап и проверка обновлений.
+Settings also let you pick sources, theme, the Telegram digest, export/backup
+and update checks.
 
-## Telegram-дайджест
+## Telegram digest
 
-1. Создать бота у `@BotFather` и скопировать токен.
-2. Вставить токен в настройках приложения.
-3. Написать боту `/start` и нажать **«Узнать chat_id»**.
-4. Включить «Отправлять дайджест в Telegram».
+1. Create a bot with `@BotFather` and copy the token.
+2. Paste the token into the app settings.
+3. Send `/start` to the bot and tap **“Get chat_id”**.
+4. Enable “Send the digest to Telegram”.
 
-Сервер не нужен: телефон сам отправляет HTTPS-запрос к `api.telegram.org`.
+No server needed: the phone itself sends an HTTPS request to
+`api.telegram.org`.
 
-## Важные ограничения
+## Known limitations
 
-- На Xiaomi, Huawei, Samsung и подобных прошивках с агрессивной экономией
-  батареи нужно разрешить приложению автозапуск и работу в фоне, иначе
-  система может откладывать проверку.
-- iTunes ограничивает частоту запросов, поэтому импорт и проверка большого
-  списка (100+ артистов) занимают несколько минут. В приложении виден прогресс.
-- Если артист не найден, он не добавляется — проверьте написание имени.
-- MusicBrainz может быть недоступен у отдельного провайдера. Это не мешает
-  работе остальных источников.
+- On Xiaomi, Huawei, Samsung and similar ROMs with aggressive battery saving,
+  you have to allow autostart and background work, otherwise the system may
+  delay the check.
+- iTunes rate-limits requests, so importing and checking a large list
+  (100+ artists) takes a few minutes. The app shows progress.
+- If an artist is not found, it is not added — check the spelling.
+- MusicBrainz may be unreachable with a particular provider. The other
+  sources keep working.
 
-## Сборка из исходников
+## Building from source
 
-Нужны JDK 17+ (проверено на JDK 21) и Android SDK с platform 35.
+You need JDK 17+ (tested on JDK 21) and the Android SDK with platform 35.
 
 ```powershell
 $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.10.7-hotspot'
@@ -116,9 +117,9 @@ $env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
   -p 'E:\backup_logs\ReleaseRadar' :app:assembleRelease --no-daemon
 ```
 
-Готовый файл: `app\build\outputs\apk\release\app-release.apk`.
+The output is `app\build\outputs\apk\release\app-release.apk`.
 
-Для подписи нужен `keystore.properties` в корне проекта:
+Signing needs a `keystore.properties` file in the project root:
 
 ```properties
 storeFile=keystore/release.keystore
@@ -127,29 +128,32 @@ keyAlias=releaseradar
 keyPassword=...
 ```
 
-Ключ и пароли **не публикуются** в репозитории. В CI они передаются через
-переменные окружения `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
-`KEY_PASSWORD`.
+The key and passwords are **not** published in the repository. In CI they are
+passed through the `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and
+`KEY_PASSWORD` environment variables.
 
-## Структура проекта
+## Project structure
 
 ```
 app/src/main/java/ru/releaseradar/
-  MainActivity.kt          — точка входа, темы, edge-to-edge
-  App.kt                   — интерфейс на Compose и экран настроек
-  Models.kt                — Artist, Release
-  Store.kt                 — хранение списков в JSON
-  Settings.kt              — настройки в SharedPreferences
-  ReleaseApi.kt            — iTunes, Яндекс, Deezer, MusicBrainz
-  ReleaseChecker.kt        — сравнение с уже виденным, поиск новинок
-  Scheduler.kt             — будильник и страховочная задача
-  AlarmReceiver.kt         — приём будильника
-  BootReceiver.kt          — восстановление расписания после перезагрузки
-  CheckWorker.kt           — фоновая проверка WorkManager
-  Notifier.kt              — каналы и уведомления
-  Telegram.kt              — дайджест через Bot API
-  Backup.kt                — экспорт и восстановление JSON
-  UpdateChecker.kt         — проверка GitHub Releases
-  UpdateInstaller.kt       — скачивание и установка APK
-  ReleaseWidgetProvider.kt — виджет
+  MainActivity.kt          — entry point, themes, edge-to-edge
+  RadarApp.kt              — Application class, log and notification channels
+  App.kt                   — Compose UI and the settings screen
+  Models.kt                — Artist, Release, release identity and dedupe
+  Store.kt                 — JSON storage for the lists
+  Settings.kt              — preferences in SharedPreferences
+  Network.kt               — connectivity check
+  ReleaseApi.kt            — iTunes, Yandex, Deezer, MusicBrainz
+  ReleaseChecker.kt        — compares against seen releases, finds new ones
+  Scheduler.kt             — exact alarm and backup job
+  AlarmReceiver.kt         — receives the alarm
+  BootReceiver.kt          — restores the schedule after a reboot
+  CheckWorker.kt           — WorkManager background check
+  Notifier.kt              — channels and notifications
+  Telegram.kt              — digest through the Bot API
+  AppLog.kt                — the event log file
+  Backup.kt                — JSON export and restore
+  UpdateChecker.kt         — GitHub Releases lookup
+  UpdateInstaller.kt       — downloads and installs the APK
+  ReleaseWidgetProvider.kt — the widget
 ```
