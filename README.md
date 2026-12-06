@@ -4,7 +4,7 @@ An Android app that checks your favourite artists for new albums, EPs and
 singles every day at a time you choose and sends a notification. The artist
 list is imported from a plain TXT file — one name per line.
 
-Everything runs on the phone: no server, no always-on PC, no VPN.
+Everything runs on the phone: no server, no always-on PC, no account.
 
 ## Features
 
