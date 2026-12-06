@@ -542,10 +542,6 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                     .padding(padding)
                     .fillMaxSize()
             ) {
-                val newCount = releases.count {
-                    it.firstSeen > System.currentTimeMillis() - DAY_MS
-                }
-
                 val today = LocalDate.now()
                 val todayText = today.toString()
                 val yesterdayText = today.minusDays(1).toString()
@@ -559,6 +555,10 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
                 val upcomingReleases = releases
                     .filter { it.date != null && it.date > todayText }
                     .sortedBy { it.date }
+
+                // «Новых за сутки» — ровно то, что сейчас в ленте, а не вся
+                // накопленная база с недавним firstSeen.
+                val newCount = recentReleases.size
 
                 StatusCard(
                     artistCount = artists.size,
