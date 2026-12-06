@@ -103,6 +103,11 @@
     <string name="dynamic_color">Цвета обоев</string>
     <string name="dynamic_color_desc">Material You (Android 12+)</string>
 
+    <string name="section_language">Язык</string>
+    <string name="language">Язык интерфейса</string>
+    <string name="language_system">Как в системе</string>
+    <string name="language_hint">Уведомления, виджет и дайджест в Telegram используют выбранный язык.</string>
+
     <string name="section_telegram">Telegram-дайджест</string>
     <string name="telegram_enabled">Отправлять дайджест в Telegram</string>
     <string name="telegram_token">Токен бота</string>

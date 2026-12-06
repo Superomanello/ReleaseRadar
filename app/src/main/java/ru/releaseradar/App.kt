@@ -1,6 +1,7 @@
 package ru.releaseradar
 
 import android.Manifest
+import android.app.Activity
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
@@ -101,7 +102,7 @@ private const val DAY_MS = 24L * 60 * 60 * 1000
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App(onThemeChange: (String, Boolean) -> Unit) {
+fun App(onThemeChange: (String, Boolean) -> Unit, startInSettings: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { Settings(context) }
@@ -112,7 +113,7 @@ fun App(onThemeChange: (String, Boolean) -> Unit) {
     var status by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
     var showAdd by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(startInSettings) }
     var importProgress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var lastCheck by remember { mutableLongStateOf(prefs.lastCheck) }
     var pendingDelete by remember { mutableStateOf<Artist?>(null) }
@@ -1655,6 +1656,45 @@ private fun SettingsScreen(
 
         item {
             HorizontalDivider()
+            SectionTitle(stringResource(R.string.section_language))
+            Text(stringResource(R.string.language), fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(4.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    Locales.SYSTEM to stringResource(R.string.language_system),
+                    Locales.RU to "Русский",
+                    Locales.EN to "English"
+                ).forEach { (value, label) ->
+                    FilterChip(
+                        selected = prefs.language.ifEmpty { Locales.SYSTEM } == value,
+                        onClick = {
+                            if (prefs.language != value) {
+                                prefs.language = value
+                                // Пересоздаём экран, чтобы применился язык,
+                                // и возвращаемся обратно в настройки.
+                                findActivity(context)?.let { activity ->
+                                    activity.intent.putExtra(
+                                        MainActivity.EXTRA_OPEN_SETTINGS,
+                                        true
+                                    )
+                                    activity.recreate()
+                                }
+                            }
+                        },
+                        label = { Text(label) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.language_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        item {
+            HorizontalDivider()
             SectionTitle(stringResource(R.string.section_telegram))
             SourceRow(
                 title = stringResource(R.string.telegram_enabled),
@@ -1962,6 +2002,16 @@ private fun SectionTitle(text: String) {
         fontSize = 15.sp,
         modifier = Modifier.padding(top = 6.dp, bottom = 4.dp)
     )
+}
+
+/** Контекст Compose может быть обёрнут — ищем внутри него Activity. */
+private fun findActivity(context: Context): Activity? {
+    var current: Context = context
+    while (current is android.content.ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return current as? Activity
 }
 
 @Composable

@@ -1,6 +1,7 @@
 package ru.releaseradar
 
 import android.app.Activity
+import android.content.Context
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -26,8 +27,28 @@ import androidx.core.view.WindowCompat
 
 class MainActivity : ComponentActivity() {
 
+    companion object {
+        /** После смены языка пересоздаём экран и возвращаемся в настройки. */
+        const val EXTRA_OPEN_SETTINGS = "open_settings"
+    }
+
+    /** Применяем выбранный язык до создания интерфейса. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Locales.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val openSettings = intent?.getBooleanExtra(EXTRA_OPEN_SETTINGS, false) == true
+        if (openSettings) intent?.removeExtra(EXTRA_OPEN_SETTINGS)
+
+        // Тем, кто уже пользовался приложением, выбор языка не навязываем:
+        // у них остаётся системный, как было до обновления.
+        val settings = Settings(this)
+        if (settings.language.isEmpty() && settings.lastCheck > 0) {
+            settings.language = Locales.SYSTEM
+        }
 
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
@@ -41,6 +62,7 @@ class MainActivity : ComponentActivity() {
             val prefs = remember { Settings(this) }
             var themeMode by remember { mutableStateOf(prefs.themeMode) }
             var dynamicColor by remember { mutableStateOf(prefs.dynamicColor) }
+            var languageChosen by remember { mutableStateOf(prefs.language.isNotEmpty()) }
 
             val dark = when (themeMode) {
                 "light" -> false
@@ -68,12 +90,23 @@ class MainActivity : ComponentActivity() {
             }
 
             MaterialTheme(colorScheme = scheme) {
-                App(
-                    onThemeChange = { mode, dynamic ->
-                        themeMode = mode
-                        dynamicColor = dynamic
+                if (!languageChosen) {
+                    // Первый запуск: Android не умеет спрашивать язык при
+                    // установке, поэтому спрашиваем сразу после неё.
+                    LanguageWelcomeScreen { code ->
+                        prefs.language = code
+                        languageChosen = true
+                        recreate()
                     }
-                )
+                } else {
+                    App(
+                        onThemeChange = { mode, dynamic ->
+                            themeMode = mode
+                            dynamicColor = dynamic
+                        },
+                        startInSettings = openSettings
+                    )
+                }
             }
         }
     }

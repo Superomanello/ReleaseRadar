@@ -26,14 +26,15 @@ object Notifier {
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java)
+        val res = Locales.wrap(context)
 
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_RELEASES,
-                context.getString(R.string.notification_channel_releases),
+                res.getString(R.string.notification_channel_releases),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = context.getString(R.string.notification_channel_releases_desc)
+                description = res.getString(R.string.notification_channel_releases_desc)
                 setShowBadge(true)
             }
         )
@@ -41,10 +42,10 @@ object Notifier {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_STATUS,
-                context.getString(R.string.notification_channel_status),
+                res.getString(R.string.notification_channel_status),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = context.getString(R.string.notification_channel_status_desc)
+                description = res.getString(R.string.notification_channel_status_desc)
             }
         )
     }
@@ -53,6 +54,7 @@ object Notifier {
         if (releases.isEmpty()) return
         ensureChannels(context)
         if (!canNotify(context)) return
+        val res = Locales.wrap(context)
 
         val today = LocalDate.now().toString()
         val lines = releases
@@ -60,18 +62,18 @@ object Notifier {
             .take(12)
             .map { release ->
                 val prefix = if (release.date != null && release.date > today) {
-                    context.getString(R.string.notification_soon_prefix)
+                    res.getString(R.string.notification_soon_prefix)
                 } else {
                     ""
                 }
                 val date = release.date?.let { " ($it)" } ?: ""
-                "$prefix${release.artist} — ${release.title}$date"
+                "$prefix${release.artist} - ${release.title}$date"
             }
 
         val title = if (releases.size == 1) {
-            context.getString(R.string.notification_new_one)
+            res.getString(R.string.notification_new_one)
         } else {
-            context.getString(R.string.notification_new_many, releases.size)
+            res.getString(R.string.notification_new_many, releases.size)
         }
 
         post(context, CHANNEL_RELEASES, ID_RELEASES, title, lines, badgeCount = releases.size)
@@ -85,12 +87,13 @@ object Notifier {
     ) {
         ensureChannels(context)
         if (!canNotify(context)) return
+        val res = Locales.wrap(context)
 
         val nameList = failedNames.distinct().take(10)
         val text = if (generic || nameList.isEmpty()) {
-            context.getString(R.string.notification_check_failed_generic)
+            res.getString(R.string.notification_check_failed_generic)
         } else {
-            context.resources.getQuantityString(
+            res.resources.getQuantityString(
                 R.plurals.notification_check_failed,
                 nameList.size,
                 nameList.size
@@ -98,7 +101,7 @@ object Notifier {
         }
 
         val lines = if (generic || nameList.isEmpty()) {
-            listOf(context.getString(R.string.notification_check_failed_generic))
+            listOf(res.getString(R.string.notification_check_failed_generic))
         } else {
             nameList
         }
@@ -107,23 +110,24 @@ object Notifier {
             context,
             CHANNEL_STATUS,
             ID_CHECK_FAILED,
-            context.getString(R.string.notification_check_failed_title),
+            res.getString(R.string.notification_check_failed_title),
             lines,
             text
         )
     }
 
-    /** Проверка перенесена: сети нет, повтор через час. */
+    /** Проверка отложена: нет сети, повторим через час. */
     fun notifyCheckPostponed(context: Context) {
         ensureChannels(context)
         if (!canNotify(context)) return
+        val res = Locales.wrap(context)
 
         post(
             context,
             CHANNEL_STATUS,
             ID_CHECK_POSTPONED,
-            context.getString(R.string.notification_check_postponed_title),
-            listOf(context.getString(R.string.notification_check_postponed_text))
+            res.getString(R.string.notification_check_postponed_title),
+            listOf(res.getString(R.string.notification_check_postponed_text))
         )
     }
 
@@ -131,9 +135,10 @@ object Notifier {
         if (notFound.isEmpty()) return
         ensureChannels(context)
         if (!canNotify(context)) return
+        val res = Locales.wrap(context)
 
         val names = notFound.distinct().take(10)
-        val summary = context.resources.getQuantityString(
+        val summary = res.resources.getQuantityString(
             R.plurals.notification_import_failed,
             names.size,
             names.size
@@ -143,7 +148,7 @@ object Notifier {
             context,
             CHANNEL_STATUS,
             ID_IMPORT_FAILED,
-            context.getString(R.string.notification_import_failed_title),
+            res.getString(R.string.notification_import_failed_title),
             names,
             summary
         )

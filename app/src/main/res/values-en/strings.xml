@@ -103,6 +103,11 @@
     <string name="dynamic_color">Wallpaper colors</string>
     <string name="dynamic_color_desc">Material You (Android 12+)</string>
 
+    <string name="section_language">Language</string>
+    <string name="language">Interface language</string>
+    <string name="language_system">System</string>
+    <string name="language_hint">Notifications, the widget and the Telegram digest use the selected language.</string>
+
     <string name="section_telegram">Telegram digest</string>
     <string name="telegram_enabled">Send digest to Telegram</string>
     <string name="telegram_token">Bot token</string>

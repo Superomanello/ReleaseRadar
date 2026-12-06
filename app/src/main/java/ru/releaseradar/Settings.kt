@@ -72,6 +72,14 @@ class Settings(context: Context) {
         get() = p.getBoolean("dynamic_color", false)
         set(v) = p.edit().putBoolean("dynamic_color", v).apply()
 
+    /**
+     * Язык интерфейса: пусто — ещё не выбран (покажем выбор при запуске),
+     * иначе system / ru / en.
+     */
+    var language: String
+        get() = p.getString("language", "") ?: ""
+        set(v) = p.edit().putString("language", v).apply()
+
     // Анонимный счётчик установок
     var statsEnabled: Boolean
         get() = p.getBoolean("stats_enabled", true)

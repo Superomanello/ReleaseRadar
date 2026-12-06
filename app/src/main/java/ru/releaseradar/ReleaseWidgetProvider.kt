@@ -58,17 +58,18 @@ class ReleaseWidgetProvider : AppWidgetProvider() {
                 .filter { it.date != null && it.date > todayText }
                 .sortedBy { it.date }
             val releases = (recent + upcoming).take(5)
+            val res = Locales.wrap(context)
 
             val body = if (releases.isEmpty()) {
-                context.getString(R.string.widget_empty)
+                res.getString(R.string.widget_empty)
             } else {
                 releases.joinToString("\n") { release ->
                     val date = release.date?.let { " · $it" } ?: ""
-                    "${release.artist} — ${release.title}$date"
+                    "${release.artist} - ${release.title}$date"
                 }
             }
 
-            views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_title))
+            views.setTextViewText(R.id.widget_title, res.getString(R.string.widget_title))
             views.setTextViewText(R.id.widget_body, body)
 
             val open = PendingIntent.getActivity(

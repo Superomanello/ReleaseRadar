@@ -41,7 +41,9 @@ Everything runs on the phone: no server, no always-on PC, no account.
   restore that merges data.
 - **Themes**: system, light and dark (graphite with a teal accent); wallpaper
   colours (Material You) on Android 12+.
-- **Two languages**: English and Russian.
+- **Two languages**: English and Russian, chosen on the first launch and
+  switchable in Settings → Language. Notifications, the widget and the Telegram
+  digest follow the same choice.
 - **Links**: the app website and the GitHub page open straight from Settings.
 - **Anonymous install counter**: Settings → Statistics shows how many people
   installed the app. It is one anonymous empty request on first launch and can

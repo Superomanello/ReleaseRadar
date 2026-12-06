@@ -68,7 +68,8 @@ object Telegram {
     }
 
     fun buildDigest(context: Context, releases: List<Release>): String {
-        val header = context.resources.getQuantityString(
+        val res = Locales.wrap(context)
+        val header = res.resources.getQuantityString(
             R.plurals.telegram_digest_header,
             releases.size,
             releases.size
