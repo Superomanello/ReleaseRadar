@@ -1,5 +1,7 @@
 # SoundFound
 
+[![License: Unlicense](https://img.shields.io/badge/license-Unlicense-blue.svg)](https://unlicense.org)
+
 An Android app that checks your favourite artists for new albums, EPs and
 singles every day at a time you choose and sends a notification. The artist
 list is imported from a plain TXT file — one name per line.
@@ -173,3 +175,15 @@ app/src/main/java/ru/releaseradar/
   UpdateInstaller.kt       — downloads and installs the APK
   ReleaseWidgetProvider.kt — the widget
 ```
+
+## License
+
+Released into the public domain under the [Unlicense](LICENSE).
+
+You can copy, modify, publish, use, compile, sell and distribute this software,
+in source or binary form, for any purpose — no permission, no payment and no
+attribution required.
+
+Third-party libraries keep their own licenses: AndroidX and Jetpack Compose are
+licensed under Apache-2.0, Kotlin under Apache-2.0, OkHttp under Apache-2.0.
+
