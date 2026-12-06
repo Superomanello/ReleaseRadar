@@ -114,4 +114,9 @@ class Settings(context: Context) {
     var updateCheckedAt: Long
         get() = p.getLong("update_checked_at", 0L)
         set(v) = p.edit().putLong("update_checked_at", v).apply()
+
+    /** Версия, для которой уже показали окно «Что изменилось». */
+    var lastSeenVersion: Int
+        get() = p.getInt("last_seen_version", 0)
+        set(v) = p.edit().putInt("last_seen_version", v).apply()
 }

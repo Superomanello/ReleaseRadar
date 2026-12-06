@@ -150,6 +150,10 @@
     <string name="link_github">GitHub: source and releases</string>
     <string name="links_hint">Opens in your browser. The site is available in Russian and English.</string>
     <string name="current_version">Version: %1$s</string>
+    <string name="whats_new_title">What\'s new</string>
+    <string name="changelog_history">Version history</string>
+    <string name="changelog_version">Version %1$s</string>
+    <string name="whats_new_close">Got it</string>
     <string name="check_updates">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_none">You are up to date</string>

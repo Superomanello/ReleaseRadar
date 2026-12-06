@@ -132,6 +132,10 @@ fun App(onThemeChange: (String, Boolean) -> Unit, startInSettings: Boolean = fal
     var search by remember { mutableStateOf("") }
     var typeFilter by remember { mutableStateOf("all") }
     var preferredSource by remember { mutableStateOf(prefs.preferredSource) }
+    /** Что показать после обновления; null — окно закрыто. */
+    var whatsNew by remember { mutableStateOf<List<Changelog.Entry>?>(null) }
+    /** Полная история версий из настроек. */
+    var showChangelog by remember { mutableStateOf(false) }
 
     // Системная кнопка «назад»: из настроек и журнала возвращаемся на главный
     // экран, а не выходим из приложения.
@@ -151,6 +155,22 @@ fun App(onThemeChange: (String, Boolean) -> Unit, startInSettings: Boolean = fal
 
     LaunchedEffect(Unit) {
         reload()
+
+        // Окно «Что изменилось»: один раз после установки новой версии.
+        val seenVersion = prefs.lastSeenVersion
+        if (seenVersion == 0) {
+            // Первая установка — окно не нужно, версию запоминаем сразу.
+            // Если же человек уже пользовался приложением (были проверки или
+            // артисты), значит это обновление с версии без истории изменений.
+            val usedBefore = prefs.lastCheck > 0 || Store.loadArtists(context).isNotEmpty()
+            if (usedBefore) {
+                whatsNew = listOf(Changelog.latest())
+            } else {
+                prefs.lastSeenVersion = BuildConfig.VERSION_CODE
+            }
+        } else if (seenVersion < BuildConfig.VERSION_CODE) {
+            whatsNew = Changelog.newerThan(seenVersion)
+        }
 
         // Один раз дозаполняем фото артистам, добавленным до появления аватарок.
         if (!prefs.imageBackfillDone) {
@@ -564,6 +584,7 @@ fun App(onThemeChange: (String, Boolean) -> Unit, startInSettings: Boolean = fal
                     logLines = AppLog.read()
                     showLogs = true
                 },
+                onOpenChangelog = { showChangelog = true },
                 onStatus = { message -> status = message }
             )
         } else {
@@ -1054,6 +1075,27 @@ fun App(onThemeChange: (String, Boolean) -> Unit, startInSettings: Boolean = fal
             }
         }
     }
+
+    whatsNew?.let { entries ->
+        ChangelogDialog(
+            entries = entries,
+            fullHistory = false,
+            onDismiss = {
+                // Отмечаем версию просмотренной только после закрытия окна:
+                // если приложение свернуть, окно появится при следующем запуске.
+                prefs.lastSeenVersion = BuildConfig.VERSION_CODE
+                whatsNew = null
+            }
+        )
+    }
+
+    if (showChangelog) {
+        ChangelogDialog(
+            entries = Changelog.entries,
+            fullHistory = true,
+            onDismiss = { showChangelog = false }
+        )
+    }
 }
 
 @Composable
@@ -1424,6 +1466,7 @@ private fun SettingsScreen(
     onRestore: () -> Unit,
     onDeleteAllArtists: () -> Unit,
     onOpenLogs: () -> Unit,
+    onOpenChangelog: () -> Unit,
     onStatus: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -1815,6 +1858,10 @@ private fun SettingsScreen(
                 stringResource(R.string.current_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodyMedium
             )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = onOpenChangelog) {
+                Text(stringResource(R.string.whats_new_title), fontSize = 12.sp)
+            }
             Spacer(Modifier.height(8.dp))
 
             if (updateInfo != null) {

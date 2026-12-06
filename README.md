@@ -44,6 +44,8 @@ Everything runs on the phone: no server, no always-on PC, no account.
 - **Two languages**: English and Russian, chosen on the first launch and
   switchable in Settings → Language. Notifications, the widget and the Telegram
   digest follow the same choice.
+- **What's new**: after installing an update the app shows what changed in the
+  new version, and the full version history is available in Settings → Updates.
 - **Links**: the app website and the GitHub page open straight from Settings.
 - **Anonymous install counter**: Settings → Statistics shows how many people
   installed the app. It is one anonymous empty request on first launch and can

@@ -150,6 +150,10 @@
     <string name="link_github">GitHub: исходники и релизы</string>
     <string name="links_hint">Откроется в браузере. Сайт есть на русском и английском.</string>
     <string name="current_version">Версия: %1$s</string>
+    <string name="whats_new_title">Что изменилось</string>
+    <string name="changelog_history">История версий</string>
+    <string name="changelog_version">Версия %1$s</string>
+    <string name="whats_new_close">Понятно</string>
     <string name="check_updates">Проверить обновления</string>
     <string name="update_checking">Проверяю обновления…</string>
     <string name="update_none">Обновлений нет</string>

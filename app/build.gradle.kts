@@ -24,8 +24,8 @@ android {
         applicationId = "ru.releaseradar"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "1.5.0"
+        versionCode = 16
+        versionName = "1.5.1"
         buildConfigField("String", "GITHUB_REPO", "\"Superomanello/SoundFound\"")
     }
 
